@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "eyeforge",
+  "name": "Hollis Creek Eye Care demo",
+  "github": "martialsystems/optometrist-demo",
+  "track": "main",
+  "remote": "origin",
+  "site": {
+    "board_url": "https://martialsystems.github.io/optometrist-demo/",
+    "data_urls": [],
+    "local_data": ["logs/eyeforge_verification.json"],
+    "sha_fields": ["graphforge_sha", "graphforge_version", "all_pass", "generated_at"]
+  },
+  "verify_cmd": ["python3", "eyeforge/scripts/sanity_eyeforge.py"],
+  "note": "Public demo. No cloud host. The site publishes static files only and does not receive PHI."
+}

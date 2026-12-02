@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New patient form | Hollis Creek Eye Care</title>
+<meta name="description" content="Digital new-patient history for a fictional eye-care office. Answers are not submitted or stored.">
+<link rel="canonical" href="https://martialsystems.github.io/optometrist-demo/health-history.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo-bar" role="note"><div class="wrap"><span class="demo-tag">Demo</span> Concept site for a fictional practice. The doctors, hours, address, phone numbers, and reviews on this site are made up.</div></div>
+<div class="alert" role="note"><div class="wrap"><strong>If this is an eye emergency, call <a href="tel:911">911</a>.</strong> Sudden vision loss, chemical exposure, or a penetrating injury should not wait on a web form.</div></div>
+<header class="site"><div class="wrap">
+<a class="brand" href="index.html#hollis-creek-eye-care"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b4f45"/><circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="#fff"/></svg>
+<b>Hollis Creek Eye Care</b></a>
+<nav class="main" aria-label="Main"><a href="services.html#services">Services</a>
+<a href="team.html#our-team">Our team</a>
+<a href="gallery.html#gallery">Gallery</a>
+<a href="insurance.html#insurance">Insurance</a>
+<a href="blog.html#blog">Blog</a>
+<a href="reviews.html#google-reviews">Google reviews</a></nav>
+<a class="hcall" href="tel:+14635550148">(463) 555-0148</a>
+<a class="btn sm hreq" href="appointment.html#request-an-appointment">Request an appointment</a>
+<details class="menu"><summary>Menu</summary><nav class="drop" aria-label="Menu"><a href="services.html#services">Services</a>
+<a href="team.html#our-team">Our team</a>
+<a href="gallery.html#gallery">Gallery</a>
+<a href="insurance.html#insurance">Insurance</a>
+<a href="blog.html#blog">Blog</a>
+<a href="reviews.html#google-reviews">Google reviews</a>
+<a href="services.html#eye-exams">Eye exams</a>
+<a href="services.html#emergency-care">Emergency care</a>
+<a href="services.html#glasses-and-contacts">Glasses and contacts</a>
+<a href="services.html#childrens-eye-exams">Children's eye exams</a>
+<a href="index.html#faq">FAQ</a>
+<a href="#new-patient-form">New patient form</a>
+<a href="contact.html#contact">Contact</a>
+<a href="appointment.html#request-an-appointment">Request an appointment</a></nav></details>
+</div></header>
+<main id="main">
+<div class="page-h"><div class="wrap">
+<p class="crumb"><a href="index.html#hollis-creek-eye-care">Hollis Creek Eye Care</a></p>
+<h1 id="new-patient-form">New patient form</h1>
+<p class="lede prose">A digital history, shown as a layout. It is not a file you can mail in, and this public demo is not the place a real answer should be stored.</p>
+</div></div><div class="wrap prose" style="padding:8px 0 56px">
+<div class="demo-note"><b>Nothing you type is sent or saved.</b> The fields are not inside a form that can submit. This page does not email, does not call a server, and does not write the answers to storage. When you finish, the script clears the fields. With JavaScript off, the button does nothing and the text still never leaves the browser.</div>
+<h2 id="how-a-real-office-collects-this">How a real office collects this</h2>
+<p>A covered health care provider that conducts standard electronic transactions, such as claims, has to protect protected health information. History answers tied to a name are that kind of information. The pattern this demo is illustrating:</p>
+<ul>
+<li>The patient completes the history inside a patient portal or EHR, not in a public page that posts to ordinary web mail.</li>
+<li>The portal vendor that creates, receives, or stores those answers has a business associate agreement. See 45 CFR 164.502(e) and 164.504(e).</li>
+<li>The connection uses transmission security. Encryption in transit is the usual way to meet the addressable encryption specification in 45 CFR 164.312(e) when answers cross the internet. HHS has said the Security Rule allows e-PHI on an open network only when it is adequately protected (access control, integrity, and transmission security).</li>
+<li>The site posts its Notice of Privacy Practices. A direct-treatment provider gives the notice no later than the first visit and, except in an emergency, makes a good-faith effort to get a written acknowledgment. See 45 CFR 164.520(c).</li>
+<li>The questions stay within what treatment needs. The minimum-necessary standard in 45 CFR 164.502(b) has exceptions for treatment, but a marketing page still should not collect a history it has no reason to hold.</li>
+</ul>
+<p>This GitHub Pages host is not that portal. Treating it as one would be a design failure, not a legal finding that the host is a covered entity. The sample notice is on <a href="privacy.html#notice-of-privacy-practices">Notice of privacy practices</a>. It is a demonstration of the topics a notice has to cover. It is not a notice in effect for a real practice.</p>
+<div id="history-ui">
+<h2>About you</h2>
+<div class="cols-2">
+<div class="fld"><label for="hx-name">Patient name</label><input id="hx-name" type="text" autocomplete="off"></div>
+<div class="fld"><label for="hx-dob">Date of birth</label><input id="hx-dob" type="date" autocomplete="off"></div>
+</div>
+<div class="cols-2">
+<div class="fld"><label for="hx-phone">Phone</label><input id="hx-phone" type="tel" autocomplete="off"></div>
+<div class="fld"><label for="hx-email">Email <span class="hint">optional, and not a place to send records from this demo</span></label><input id="hx-email" type="email" autocomplete="off"></div>
+</div>
+<h2>Eyes</h2>
+<fieldset class="fld"><legend>Check any that apply</legend>
+<label class="check"><input type="checkbox" autocomplete="off"> Dry eye</label>
+<label class="check"><input type="checkbox" autocomplete="off"> Glaucoma or high eye pressure</label>
+<label class="check"><input type="checkbox" autocomplete="off"> Cataract</label>
+<label class="check"><input type="checkbox" autocomplete="off"> Eye surgery</label>
+<label class="check"><input type="checkbox" autocomplete="off"> Eye injury</label>
+<label class="check"><input type="checkbox" autocomplete="off"> An eye that turns</label>
+</fieldset>
+<h2>Other health</h2>
+<fieldset class="fld"><legend>The doctor asks because these change the exam</legend>
+<label class="check"><input type="checkbox" autocomplete="off"> Diabetes</label>
+<label class="check"><input type="checkbox" autocomplete="off"> High blood pressure</label>
+<label class="check"><input type="checkbox" autocomplete="off"> Thyroid disease</label>
+<label class="check"><input type="checkbox" autocomplete="off"> Pregnant or nursing</label>
+</fieldset>
+<div class="fld"><label for="hx-meds">Medicines and drops</label><textarea id="hx-meds" autocomplete="off"></textarea></div>
+<div class="fld"><label for="hx-allergy">Allergies</label><textarea id="hx-allergy" autocomplete="off"></textarea></div>
+<h2>Family eyes</h2>
+<fieldset class="fld"><legend>Parents or siblings</legend>
+<label class="check"><input type="checkbox" autocomplete="off"> Glaucoma</label>
+<label class="check"><input type="checkbox" autocomplete="off"> Macular degeneration</label>
+</fieldset>
+<div class="fld"><label for="hx-work">Work and screen time</label>
+<select id="hx-work" autocomplete="off"><option value="">Choose one</option><option>Mostly outdoors</option><option>Desk, under 4 hours on a screen</option><option>Desk, 4 hours or more on a screen</option><option>Driving</option><option>School</option></select></div>
+<fieldset class="fld"><legend>Notice acknowledgment</legend>
+<label class="check"><input id="ack" type="checkbox" autocomplete="off"> I have read the sample notice on this demo. A real office would ask for this acknowledgment and keep the record of it. This page does not.</label>
+<p class="hint">The box starts unchecked. That is deliberate. A buried sentence does not count as asking.</p>
+</fieldset>
+<button class="btn" type="button" id="history-finish">Finish on this device</button>
+<p class="err" id="history-err" role="alert"></p>
+<div class="done" id="history-done" hidden tabindex="-1"><h2>Nothing was sent</h2>
+<p>The fields were cleared in the browser. No server received them, and this page has nowhere to store them. In a real practice you would be inside the portal, the acknowledgment would be kept with the record, and the history would be available to the doctor at the visit.</p></div>
+</div>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div class="grid">
+<div><h2>Hollis Creek Eye Care</h2>
+<p>18 Lantern Street<br>Hollis Creek, IN 46000</p>
+<p>Phone <a href="tel:+14635550148">(463) 555-0148</a><br>Fax (463) 555-0149</p>
+<p><a href="https://www.instagram.com/holliscreekeyecare.demo/" rel="noopener noreferrer">Instagram</a>
+<span class="sample">Sample</span></p></div>
+<div><h2>Office hours</h2>
+<p>Mon, Wed 8:30 AM – 5:30 PM<br>Tue, Thu 8:30 AM – 7:00 PM<br>Fri 8:30 AM – 3:00 PM<br>Sat 8:30 AM – noon<br>Sun closed</p></div>
+<div><h2>Patients</h2><ul>
+<li><a href="appointment.html#request-an-appointment">Request an appointment</a></li>
+<li><a href="#new-patient-form">New patient form</a></li>
+<li><a href="insurance.html#insurance">Insurance</a></li>
+<li><a href="reviews.html#google-reviews">Google reviews</a></li>
+<li><a href="blog.html#blog">Blog</a></li>
+<li><a href="gallery.html#gallery">Gallery</a></li>
+<li><a href="contact.html#contact">Contact</a></li>
+<li><a href="contact.html#visit">Visit</a></li>
+<li><a href="accessibility.html#accessibility">Accessibility</a></li>
+<li><a href="privacy.html#notice-of-privacy-practices">Notice of privacy practices</a></li>
+</ul></div>
+</div>
+<div class="fine"><p>This is a demo website for a fictional practice. Hollis Creek Eye Care, its doctors, address, phone numbers, insurance notes, and reviews are made up. Nothing on this site is medical advice or a real Notice of Privacy Practices.</p>
+<p>Concept site by <a href="https://martialwebstudios.com/">Martial Web Studios</a>.</p></div>
+</div></footer>
+<div class="dock"><a class="btn ghost" href="tel:+14635550148">Call</a>
+<a class="btn" href="appointment.html#request-an-appointment">Request an appointment</a></div>
+<script src="site.js" defer></script>
+</body>
+</html>
