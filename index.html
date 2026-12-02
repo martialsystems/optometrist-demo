@@ -28,7 +28,7 @@
 <a href="reviews.html#google-reviews">Google reviews</a></nav>
 <a class="hcall" href="tel:+14635550148">(463) 555-0148</a>
 <a class="btn sm hreq" href="appointment.html#request-an-appointment">Request an appointment</a>
-<details class="menu"><summary>Menu</summary><nav class="drop" aria-label="Menu"><a href="services.html#services">Services</a>
+<details class="menu"><summary class="nav-menu-btn" data-menu>Menu</summary><nav class="drop nav-menu-panel" aria-label="Menu"><a href="services.html#services">Services</a>
 <a href="team.html#our-team">Our team</a>
 <a href="gallery.html#gallery">Gallery</a>
 <a href="insurance.html#insurance">Insurance</a>
@@ -44,11 +44,13 @@
 <a href="appointment.html#request-an-appointment">Request an appointment</a></nav></details>
 </div></header>
 <main id="main">
-<section class="hero"><div class="wrap split hero-grid">
+<section class="hero" data-hero>
+<div class="hero__media"><picture><source type="image/avif" srcset="img/hero-640.avif 640w, img/hero-960.avif 960w, img/hero-1280.avif 1280w" sizes="100vw"><source type="image/webp" srcset="img/hero-640.webp 640w, img/hero-960.webp 960w, img/hero-1280.webp 1280w" sizes="100vw"><img src="img/hero-1280.webp" width="1280" height="720" alt="Empty exam room with a phoropter and slit lamp. Generated for this fictional office. No people." fetchpriority="high"></picture></div>
+<div class="wrap split hero-grid">
 <div>
-<p class="eyebrow">Fictional practice</p>
+<p class="eyebrow">Fictional practice · Hollis Creek, Indiana</p>
 <h1 id="hollis-creek-eye-care">Hollis Creek Eye Care</h1>
-<p class="lede">Eye exams, glasses, and contacts for Hollis Creek. The phone number and a way to ask for a routine visit are on this screen.</p>
+<p class="lede">Eye exams, glasses, and contacts a few minutes from Lantern Street. Call, or ask for a routine visit. This is a concept site, not a real clinic.</p>
 <div class="acts">
 <a class="btn" href="#request-an-appointment">Request an appointment</a>
 <a class="btn ghost" href="tel:+14635550148">Call (463) 555-0148</a>
@@ -61,11 +63,11 @@
 <tr data-day="5"><th scope="row">Friday</th><td>8:30 AM – 3:00 PM</td></tr>
 <tr data-day="6"><th scope="row">Saturday</th><td>8:30 AM – noon</td></tr>
 <tr data-day="0"><th scope="row">Sunday</th><td>Closed</td></tr></table>
+<p class="hours-short">Mon and Wed 8:30 AM to 5:30 PM. Tue and Thu 8:30 AM to 7:00 PM. Fri 8:30 AM to 3:00 PM. Sat 8:30 AM to noon. Closed Sunday.</p>
 <p style="margin:12px 0 0">18 Lantern Street, Hollis Creek, IN 46000</p>
 <p style="margin:8px 0 0"><a href="#visit">Visit</a></p>
 </div></div>
 </div></section>
-<figure class="photo wrap"><picture><source type="image/avif" srcset="img/hero-640.avif 640w, img/hero-960.avif 960w, img/hero-1280.avif 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/hero-640.webp 640w, img/hero-960.webp 960w, img/hero-1280.webp 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/hero-1280.webp" width="1280" height="720" alt="Empty exam room with a phoropter and slit lamp. Generated for this fictional office. No people." fetchpriority="high"></picture><figcaption>Exam room built for this demo. It is not a photograph of a real clinic, and no patient is in it.</figcaption></figure>
 <div class="quick"><div class="wrap"><ul>
 <li><a href="services.html#eye-exams">Eye exams</a><span>Prescription and eye health</span></li>
 <li><a href="services.html#emergency-care">Emergency care</a><span>Call the same day</span></li>
@@ -75,12 +77,23 @@
 <section class="blk"><div class="wrap">
 <div class="split intro"><h2 id="services">Services</h2>
 <p class="prose">Most weeks are routine exams and eyewear. Urgent problems are seen by phone first, so the schedule can actually fit them. <a href="services.html#eye-conditions">Eye conditions</a> and <a href="services.html#myopia-management">Myopia management</a> are part of the same practice.</p></div>
+<div class="svc-cards">
+<article><div class="pic"><picture><source type="image/avif" srcset="img/waiting-640.avif 640w, img/waiting-960.avif 960w, img/waiting-1280.avif 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/waiting-640.webp 640w, img/waiting-960.webp 960w, img/waiting-1280.webp 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/waiting-1280.webp" width="1280" height="960" alt="Empty waiting room with mustard and teal chairs and a terracotta wall. Generated for this fictional office. No people." loading="eager" decoding="async"></picture></div><div class="body"><h3><a href="services.html#eye-exams">Eye exams</a></h3><p>Prescription and eye health, in a room with no one else in the photo. The picture is the waiting room generated for this demo.</p></div></article>
+<article class="tone"><div class="body"><h3><a href="services.html#emergency-care">Emergency care</a></h3><p>Sudden vision loss, a chemical in the eye, or a penetrating injury: call <a href="tel:911">911</a>. Other urgent problems start with a phone call to the office.</p></div></article>
+<article><div class="pic"><picture><source type="image/avif" srcset="img/framewall-640.avif 640w, img/framewall-960.avif 960w, img/framewall-1280.avif 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/framewall-640.webp 640w, img/framewall-960.webp 960w, img/framewall-1280.webp 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/framewall-1280.webp" width="1280" height="960" alt="Unbranded eyeglasses on a lit sage wall, plus three pairs on a wood table. Generated for this demo. No people and no logos." loading="eager" decoding="async"></picture></div><div class="body"><h3><a href="services.html#glasses-and-contacts">Glasses and contacts</a></h3><p>A short frame wall and contact lens fittings. No brand logos on the wall or in the photo.</p></div></article>
+<article><div class="pic"><picture><source type="image/avif" srcset="img/kids-640.avif 640w, img/kids-960.avif 960w, img/kids-1280.avif 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/kids-640.webp 640w, img/kids-960.webp 960w, img/kids-1280.webp 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/kids-1280.webp" width="1280" height="960" alt="Empty children's exam room with coral and blue walls, a teal chair, and a basket of blocks. Generated for this demo. No people." loading="eager" decoding="async"></picture></div><div class="body"><h3><a href="services.html#childrens-eye-exams">Children's eye exams</a></h3><p>Before the alphabet, and on the school's schedule after that. No child is pictured.</p></div></article>
+</div>
 </div></section>
-<section class="blk alt"><div class="wrap split intro">
-<div><h2 id="gallery">Gallery</h2>
-<p>Frames drawn for the demo, plus one generated still life. There are no patient photos.</p>
-<p><a href="gallery.html#gallery">Gallery</a></p></div>
-<picture><source type="image/avif" srcset="img/frames-640.avif 640w, img/frames-960.avif 960w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/frames-640.webp 640w, img/frames-960.webp 960w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/frames-960.webp" width="960" height="720" alt="Three unbranded pairs of glasses on a wood table. Generated for this demo. No people and no logos." loading="lazy" decoding="async"></picture>
+<section class="blk alt"><div class="wrap">
+<div class="split intro"><h2 id="gallery">Gallery</h2>
+<p>Generated rooms and a frame wall, plus drawings of sample frames. There are no patient photos.</p></div>
+<p><a href="gallery.html#gallery">Gallery</a></p>
+<div class="photo-grid">
+<figure class="photo"><picture><source type="image/avif" srcset="img/framewall-640.avif 640w, img/framewall-960.avif 960w, img/framewall-1280.avif 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/framewall-640.webp 640w, img/framewall-960.webp 960w, img/framewall-1280.webp 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/framewall-1280.webp" width="1280" height="960" alt="Unbranded eyeglasses on a lit sage wall, plus three pairs on a wood table. Generated for this demo. No people and no logos." loading="eager" decoding="async"></picture><figcaption>Frame wall generated for this demo. Unbranded glasses only.</figcaption></figure>
+<figure class="photo"><picture><source type="image/avif" srcset="img/frames-640.avif 640w, img/frames-960.avif 960w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/frames-640.webp 640w, img/frames-960.webp 960w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/frames-960.webp" width="960" height="720" alt="Three unbranded pairs of glasses on a wood table. Generated for this demo. No people and no logos." loading="eager" decoding="async"></picture><figcaption>Still life of three unbranded pairs. Generated for this demo.</figcaption></figure>
+<figure class="photo"><picture><source type="image/avif" srcset="img/waiting-640.avif 640w, img/waiting-960.avif 960w, img/waiting-1280.avif 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/waiting-640.webp 640w, img/waiting-960.webp 960w, img/waiting-1280.webp 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/waiting-1280.webp" width="1280" height="960" alt="Empty waiting room with mustard and teal chairs and a terracotta wall. Generated for this fictional office. No people." loading="eager" decoding="async"></picture><figcaption>Waiting room generated for this demo. No people.</figcaption></figure>
+<figure class="photo"><picture><source type="image/avif" srcset="img/contacts-640.avif 640w, img/contacts-960.avif 960w, img/contacts-1280.avif 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/contacts-640.webp 640w, img/contacts-960.webp 960w, img/contacts-1280.webp 1280w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/contacts-1280.webp" width="1280" height="960" alt="Unmarked contact lens cases, a small mirror, and a blank bottle on a white counter. Generated for this demo. No people and no brand names." loading="eager" decoding="async"></picture><figcaption>Contact lens still life. Blank bottle, no brand names.</figcaption></figure>
+</div>
 </div></section>
 <section class="blk"><div class="wrap">
 <div class="split intro"><h2 id="our-team">Our team</h2>
@@ -91,7 +104,10 @@
 <section class="blk alt"><div class="wrap">
 <div class="split intro"><h2 id="google-reviews">Google reviews</h2>
 <p>Four fictional samples, marked as samples. This page does not load a Google widget and does not use anyone's real review. <a href="reviews.html#google-reviews">Google reviews</a></p></div>
+<div class="reviews">
 <article class="review"><span class="sample">Sample</span><h3>Priya N.</h3><p>They told me which part of the visit was the vision plan and which part was medical insurance before I ordered contacts.</p></article>
+<article class="review"><span class="sample">Sample</span><h3>Owen H.</h3><p>I was seen the same week for a red eye. They also said, plainly, when a red eye should go to the emergency department instead.</p></article>
+</div>
 </div></section>
 <section class="blk"><div class="wrap">
 <h2 id="faq">FAQ</h2>
@@ -127,7 +143,7 @@
 <tr data-day="6"><th scope="row">Saturday</th><td>8:30 AM – noon</td></tr>
 <tr data-day="0"><th scope="row">Sunday</th><td>Closed</td></tr></table>
 </div>
-<figure class="photo"><picture><source type="image/avif" srcset="img/shop-640.avif 640w, img/shop-1120.avif 1120w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/shop-640.webp 640w, img/shop-1120.webp 1120w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/shop-1120.webp" width="1120" height="630" alt="Brick storefront with a plain green awning and glasses in the window. Generated for this demo. No readable sign and no people." loading="lazy" decoding="async"></picture><figcaption>Generated storefront. The awning has no name on it because this practice is fictional.</figcaption></figure>
+<figure class="photo"><picture><source type="image/avif" srcset="img/shop-640.avif 640w, img/shop-1120.avif 1120w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><source type="image/webp" srcset="img/shop-640.webp 640w, img/shop-1120.webp 1120w" sizes="(min-width:960px) 720px, calc(100vw - 40px)"><img src="img/shop-1120.webp" width="1120" height="630" alt="Brick storefront with a plain green awning and glasses in the window. Generated for this demo. No readable sign and no people." loading="eager" decoding="async"></picture><figcaption>Generated storefront. The awning has no name on it because this practice is fictional.</figcaption></figure>
 </div></section>
 </main>
 <footer class="site"><div class="wrap"><div class="grid">
@@ -156,6 +172,12 @@
 </div></footer>
 <div class="dock"><a class="btn ghost" href="tel:+14635550148">Call</a>
 <a class="btn" href="appointment.html#request-an-appointment">Request an appointment</a></div>
+<nav class="mws-dock" aria-label="Contact options"><a class="mws-dock-i mws-dock-dup" href="tel:+14635550148"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call</span></a>
+<a class="mws-dock-i mws-dock-dup" href="appointment.html#request-an-appointment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Request an appointment</span></a>
+<a class="mws-dock-i" href="#visit"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Visit</span></a>
+<button type="button" class="mws-dock-i mws-dock-chat" hidden aria-haspopup="dialog" aria-expanded="false" aria-label="Chat with Hollis Creek Eye Care"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+<span>Chat</span></button></nav>
 <script src="site.js" defer></script>
+<script src="chat-widget.js" defer data-business="Hollis Creek Eye Care" data-accent="#1b4f45" data-config="chat-config.json" data-demo="true" data-narrow="959px" data-bottom-narrow="calc(80px + env(safe-area-inset-bottom))"></script>
 </body>
 </html>

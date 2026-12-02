@@ -24,7 +24,7 @@
 <a href="reviews.html#google-reviews">Google reviews</a></nav>
 <a class="hcall" href="tel:+14635550148">(463) 555-0148</a>
 <a class="btn sm hreq" href="appointment.html#request-an-appointment">Request an appointment</a>
-<details class="menu"><summary>Menu</summary><nav class="drop" aria-label="Menu"><a href="services.html#services">Services</a>
+<details class="menu"><summary class="nav-menu-btn" data-menu>Menu</summary><nav class="drop nav-menu-panel" aria-label="Menu"><a href="services.html#services">Services</a>
 <a href="team.html#our-team">Our team</a>
 <a href="gallery.html#gallery">Gallery</a>
 <a href="insurance.html#insurance">Insurance</a>
@@ -40,11 +40,11 @@
 <a href="appointment.html#request-an-appointment">Request an appointment</a></nav></details>
 </div></header>
 <main id="main">
-<div class="page-h"><div class="wrap">
+<section class="page-h"><div class="wrap">
 <p class="crumb"><a href="index.html#hollis-creek-eye-care">Hollis Creek Eye Care</a></p>
 <h1 id="contact">Contact</h1>
 <p class="lede prose">Call for urgent problems and for anything you would rather not type. This page has no message form, so a symptom never lands in an inbox from here.</p>
-</div></div><div class="wrap" style="padding-bottom:56px">
+</div></section><div class="wrap" data-section style="padding-bottom:56px">
 <div class="split intro">
 <div class="prose">
 <p>Phone <a href="tel:+14635550148">(463) 555-0148</a><br>Fax (463) 555-0149</p>
@@ -89,6 +89,12 @@
 </div></footer>
 <div class="dock"><a class="btn ghost" href="tel:+14635550148">Call</a>
 <a class="btn" href="appointment.html#request-an-appointment">Request an appointment</a></div>
+<nav class="mws-dock" aria-label="Contact options"><a class="mws-dock-i mws-dock-dup" href="tel:+14635550148"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call</span></a>
+<a class="mws-dock-i mws-dock-dup" href="appointment.html#request-an-appointment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Request an appointment</span></a>
+<a class="mws-dock-i" href="#visit"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Visit</span></a>
+<button type="button" class="mws-dock-i mws-dock-chat" hidden aria-haspopup="dialog" aria-expanded="false" aria-label="Chat with Hollis Creek Eye Care"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+<span>Chat</span></button></nav>
 <script src="site.js" defer></script>
+<script src="chat-widget.js" defer data-business="Hollis Creek Eye Care" data-accent="#1b4f45" data-config="chat-config.json" data-demo="true" data-narrow="959px" data-bottom-narrow="calc(80px + env(safe-area-inset-bottom))"></script>
 </body>
 </html>

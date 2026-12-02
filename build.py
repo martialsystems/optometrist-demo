@@ -46,13 +46,14 @@ def status_block() -> str:
     )
 
 
-def picture(name: str, widths: list[int], w: int, h: int, alt: str, priority: bool = False) -> str:
+def picture(name: str, widths: list[int], w: int, h: int, alt: str, priority: bool = False, sizes: str | None = None, eager: bool = False) -> str:
     avif = ", ".join(f"img/{name}-{x}.avif {x}w" for x in widths)
     webp = ", ".join(f"img/{name}-{x}.webp {x}w" for x in widths)
-    extra = ' fetchpriority="high"' if priority else ' loading="lazy" decoding="async"'
+    extra = ' fetchpriority="high"' if priority else (' loading="eager" decoding="async"' if eager else ' loading="lazy" decoding="async"')
+    sizes = sizes or "(min-width:960px) 720px, calc(100vw - 40px)"
     return (
-        f'<picture><source type="image/avif" srcset="{avif}" sizes="(min-width:960px) 720px, calc(100vw - 40px)">'
-        f'<source type="image/webp" srcset="{webp}" sizes="(min-width:960px) 720px, calc(100vw - 40px)">'
+        f'<picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">'
+        f'<source type="image/webp" srcset="{webp}" sizes="{sizes}">'
         f'<img src="img/{name}-{widths[-1]}.webp" width="{w}" height="{h}" alt="{alt}"{extra}></picture>'
     )
 
@@ -85,7 +86,7 @@ def nav(current: str) -> str:
 <nav class="main" aria-label="Main">{desk}</nav>
 <a class="hcall" href="tel:{TEL}">{PHONE}</a>
 <a class="btn sm hreq" href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a>
-<details class="menu"><summary>Menu</summary><nav class="drop" aria-label="Menu">{mob}</nav></details>
+<details class="menu"><summary class="nav-menu-btn" data-menu>Menu</summary><nav class="drop nav-menu-panel" aria-label="Menu">{mob}</nav></details>
 </div></header>'''
 
 
@@ -121,6 +122,24 @@ def footer(current: str) -> str:
 <a class="btn" href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a></div>'''
 
 
+
+def mws_dock(current: str) -> str:
+    """Same contact dock as the other Martial Web Studios demos. Call and Request
+    are marked dup because the mobile bar already has them. Chat is filled in by
+    chat-widget.js. Demo mode never calls /api/chat."""
+    visit = "#visit" if current == "index" else href(current, "contact", "visit")
+    appt = href(current, "appointment", "request-an-appointment")
+    phone_svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
+    cal_svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'
+    pin_svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>'
+    chat_svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>'
+    return f"""<nav class="mws-dock" aria-label="Contact options"><a class="mws-dock-i mws-dock-dup" href="tel:{TEL}">{phone_svg}<span>Call</span></a>
+<a class="mws-dock-i mws-dock-dup" href="{appt}">{cal_svg}<span>Request an appointment</span></a>
+<a class="mws-dock-i" href="{visit}">{pin_svg}<span>Visit</span></a>
+<button type="button" class="mws-dock-i mws-dock-chat" hidden aria-haspopup="dialog" aria-expanded="false" aria-label="Chat with Hollis Creek Eye Care">{chat_svg}
+<span>Chat</span></button></nav>"""
+
+
 def layout(current: str, title: str, description: str, body: str, extra_head: str = "") -> str:
     filename = "index.html" if current == "index" else f"{current}.html"
     canonical = ORIGIN + "/" if current == "index" else f"{ORIGIN}/{filename}"
@@ -144,18 +163,20 @@ def layout(current: str, title: str, description: str, body: str, extra_head: st
 {body}
 </main>
 {footer(current)}
+{mws_dock(current)}
 <script src="site.js" defer></script>
+<script src="chat-widget.js" defer data-business="Hollis Creek Eye Care" data-accent="#1b4f45" data-config="chat-config.json" data-demo="true" data-narrow="959px" data-bottom-narrow="calc(80px + env(safe-area-inset-bottom))"></script>
 </body>
 </html>
 '''
 
 
 def page_h(current: str, heading_id: str, heading: str, lede: str) -> str:
-    return f'''<div class="page-h"><div class="wrap">
+    return f'''<section class="page-h"><div class="wrap">
 <p class="crumb"><a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a></p>
 <h1 id="{heading_id}">{heading}</h1>
 <p class="lede prose">{lede}</p>
-</div></div>'''
+</div></section>'''
 
 
 FRAMES = [
@@ -185,7 +206,7 @@ def services_body(current: str) -> str:
         "Services",
         "Exams, urgent eye problems, glasses, and contacts. This fictional office does not take walk-in surgery and does not sell its patient list.",
     ) + f'''
-<div class="wrap" style="padding-bottom:48px">
+<div class="wrap" data-section style="padding-bottom:48px">
 <section class="blk" style="padding-top:12px">
 <h2 id="eye-exams">Eye exams</h2>
 <div class="prose"><p>A comprehensive exam here checks the prescription, how the eyes move and focus together, the pressure inside the eye, and the health of the front and back of the eye. Many conditions that threaten sight do not announce themselves with blur, so the exam is not only a glasses check.</p>
@@ -225,6 +246,8 @@ def index_body() -> str:
         720,
         "Empty exam room with a phoropter and slit lamp. Generated for this fictional office. No people.",
         priority=True,
+        sizes="100vw",
+        eager=True,
     )
     frames = picture(
         "frames",
@@ -232,6 +255,7 @@ def index_body() -> str:
         960,
         720,
         "Three unbranded pairs of glasses on a wood table. Generated for this demo. No people and no logos.",
+        eager=True,
     )
     shop = picture(
         "shop",
@@ -239,23 +263,30 @@ def index_body() -> str:
         1120,
         630,
         "Brick storefront with a plain green awning and glasses in the window. Generated for this demo. No readable sign and no people.",
+        eager=True,
     )
-    return f'''<section class="hero"><div class="wrap split hero-grid">
+    waiting = picture("waiting", [640, 960, 1280], 1280, 960, "Empty waiting room with mustard and teal chairs and a terracotta wall. Generated for this fictional office. No people.", eager=True)
+    framewall = picture("framewall", [640, 960, 1280], 1280, 960, "Unbranded eyeglasses on a lit sage wall, plus three pairs on a wood table. Generated for this demo. No people and no logos.", eager=True)
+    kids = picture("kids", [640, 960, 1280], 1280, 960, "Empty children\'s exam room with coral and blue walls, a teal chair, and a basket of blocks. Generated for this demo. No people.", eager=True)
+    contacts = picture("contacts", [640, 960, 1280], 1280, 960, "Unmarked contact lens cases, a small mirror, and a blank bottle on a white counter. Generated for this demo. No people and no brand names.", eager=True)
+    return f'''<section class="hero" data-hero>
+<div class="hero__media">{hero}</div>
+<div class="wrap split hero-grid">
 <div>
-<p class="eyebrow">Fictional practice</p>
+<p class="eyebrow">Fictional practice · Hollis Creek, Indiana</p>
 <h1 id="hollis-creek-eye-care">Hollis Creek Eye Care</h1>
-<p class="lede">Eye exams, glasses, and contacts for Hollis Creek. The phone number and a way to ask for a routine visit are on this screen.</p>
+<p class="lede">Eye exams, glasses, and contacts a few minutes from Lantern Street. Call, or ask for a routine visit. This is a concept site, not a real clinic.</p>
 <div class="acts">
 <a class="btn" href="#request-an-appointment">Request an appointment</a>
 <a class="btn ghost" href="tel:{TEL}">Call {PHONE}</a>
 </div>
 </div>
 <div class="today"><div>{status_block()}
+<p class="hours-short">Mon and Wed 8:30 AM to 5:30 PM. Tue and Thu 8:30 AM to 7:00 PM. Fri 8:30 AM to 3:00 PM. Sat 8:30 AM to noon. Closed Sunday.</p>
 <p style="margin:12px 0 0">18 Lantern Street, Hollis Creek, IN 46000</p>
 <p style="margin:8px 0 0"><a href="#visit">Visit</a></p>
 </div></div>
 </div></section>
-<figure class="photo wrap">{hero}<figcaption>Exam room built for this demo. It is not a photograph of a real clinic, and no patient is in it.</figcaption></figure>
 <div class="quick"><div class="wrap"><ul>
 <li><a href="services.html#eye-exams">Eye exams</a><span>Prescription and eye health</span></li>
 <li><a href="services.html#emergency-care">Emergency care</a><span>Call the same day</span></li>
@@ -265,12 +296,23 @@ def index_body() -> str:
 <section class="blk"><div class="wrap">
 <div class="split intro"><h2 id="services">Services</h2>
 <p class="prose">Most weeks are routine exams and eyewear. Urgent problems are seen by phone first, so the schedule can actually fit them. <a href="services.html#eye-conditions">Eye conditions</a> and <a href="services.html#myopia-management">Myopia management</a> are part of the same practice.</p></div>
+<div class="svc-cards">
+<article><div class="pic">{waiting}</div><div class="body"><h3><a href="services.html#eye-exams">Eye exams</a></h3><p>Prescription and eye health, in a room with no one else in the photo. The picture is the waiting room generated for this demo.</p></div></article>
+<article class="tone"><div class="body"><h3><a href="services.html#emergency-care">Emergency care</a></h3><p>Sudden vision loss, a chemical in the eye, or a penetrating injury: call <a href="tel:911">911</a>. Other urgent problems start with a phone call to the office.</p></div></article>
+<article><div class="pic">{framewall}</div><div class="body"><h3><a href="services.html#glasses-and-contacts">Glasses and contacts</a></h3><p>A short frame wall and contact lens fittings. No brand logos on the wall or in the photo.</p></div></article>
+<article><div class="pic">{kids}</div><div class="body"><h3><a href="services.html#childrens-eye-exams">Children's eye exams</a></h3><p>Before the alphabet, and on the school's schedule after that. No child is pictured.</p></div></article>
+</div>
 </div></section>
-<section class="blk alt"><div class="wrap split intro">
-<div><h2 id="gallery">Gallery</h2>
-<p>Frames drawn for the demo, plus one generated still life. There are no patient photos.</p>
-<p><a href="gallery.html#gallery">Gallery</a></p></div>
-{frames}
+<section class="blk alt"><div class="wrap">
+<div class="split intro"><h2 id="gallery">Gallery</h2>
+<p>Generated rooms and a frame wall, plus drawings of sample frames. There are no patient photos.</p></div>
+<p><a href="gallery.html#gallery">Gallery</a></p>
+<div class="photo-grid">
+<figure class="photo">{framewall}<figcaption>Frame wall generated for this demo. Unbranded glasses only.</figcaption></figure>
+<figure class="photo">{frames}<figcaption>Still life of three unbranded pairs. Generated for this demo.</figcaption></figure>
+<figure class="photo">{waiting}<figcaption>Waiting room generated for this demo. No people.</figcaption></figure>
+<figure class="photo">{contacts}<figcaption>Contact lens still life. Blank bottle, no brand names.</figcaption></figure>
+</div>
 </div></section>
 <section class="blk"><div class="wrap">
 <div class="split intro"><h2 id="our-team">Our team</h2>
@@ -281,7 +323,10 @@ def index_body() -> str:
 <section class="blk alt"><div class="wrap">
 <div class="split intro"><h2 id="google-reviews">Google reviews</h2>
 <p>Four fictional samples, marked as samples. This page does not load a Google widget and does not use anyone's real review. <a href="reviews.html#google-reviews">Google reviews</a></p></div>
+<div class="reviews">
 <article class="review"><span class="sample">Sample</span><h3>Priya N.</h3><p>They told me which part of the visit was the vision plan and which part was medical insurance before I ordered contacts.</p></article>
+<article class="review"><span class="sample">Sample</span><h3>Owen H.</h3><p>I was seen the same week for a red eye. They also said, plainly, when a red eye should go to the emergency department instead.</p></article>
+</div>
 </div></section>
 <section class="blk"><div class="wrap">
 <h2 id="faq">FAQ</h2>
@@ -342,12 +387,40 @@ def gallery_body(current: str) -> str:
         720,
         "Three unbranded pairs of glasses on a wood table. Generated for this demo.",
     )
+    wall = picture(
+        "framewall",
+        [640, 960, 1280],
+        1280,
+        960,
+        "Unbranded eyeglasses on a lit sage wall. Generated for this demo. No people and no logos.",
+    )
+    waiting = picture(
+        "waiting",
+        [640, 960, 1280],
+        1280,
+        960,
+        "Empty waiting room with mustard and teal chairs. Generated for this demo. No people.",
+    )
+    kids = picture(
+        "kids",
+        [640, 960, 1280],
+        1280,
+        960,
+        "Empty children's exam room. Generated for this demo. No people.",
+    )
+    contacts = picture(
+        "contacts",
+        [640, 960, 1280],
+        1280,
+        960,
+        "Unmarked contact lens still life. Generated for this demo.",
+    )
     return page_h(
         current,
         "gallery",
         "Gallery",
-        "A short frame board for the fictional optical. The drawings are original. The photograph was generated for this demo. No patient is pictured.",
-    ) + f'''<div class="wrap" style="padding-bottom:48px">
+        "A short frame board for the fictional optical. The drawings are original. The photographs were generated for this demo. No patient is pictured.",
+    ) + f'''<div class="wrap" data-section style="padding-bottom:48px">
 <div class="filters" role="group" aria-label="Frame types">
 <button type="button" data-filter="all" aria-pressed="true">All frames</button>
 <button type="button" data-filter="metal" aria-pressed="false">Metal</button>
@@ -356,7 +429,14 @@ def gallery_body(current: str) -> str:
 <button type="button" data-filter="kids" aria-pressed="false">Kids</button>
 </div>
 <div class="frames">{"".join(cards)}</div>
-<figure class="photo" style="margin-top:22px">{photo}<figcaption>Generated still life of unbranded frames.</figcaption></figure>
+<div class="photo-grid" style="margin-top:22px">
+<figure class="photo">{wall}<figcaption>Frame wall generated for this demo. Unbranded glasses only.</figcaption></figure>
+<figure class="photo">{photo}<figcaption>Generated still life of unbranded frames.</figcaption></figure>
+<figure class="photo">{waiting}<figcaption>Waiting room generated for this demo. No people.</figcaption></figure>
+<figure class="photo">{kids}<figcaption>Children's exam room generated for this demo. No people.</figcaption></figure>
+<figure class="photo">{contacts}<figcaption>Contact lens still life. Blank bottle, no brand names.</figcaption></figure>
+<figure class="photo">{picture("shop", [640, 1120], 1120, 630, "Brick storefront with a plain green awning. Generated for this demo.")}<figcaption>Generated storefront. The awning has no name on it.</figcaption></figure>
+</div>
 </div>'''
 
 
@@ -366,7 +446,7 @@ def team_body(current: str) -> str:
         "our-team",
         "Our team",
         "Fictional clinicians. Initials stand in for portraits so this demo never uses a real person's face.",
-    ) + '''<div class="wrap" style="padding-bottom:56px">
+    ) + '''<div class="wrap" data-section style="padding-bottom:56px">
 <article class="person"><div class="mono" aria-hidden="true">ME</div><div>
 <h2>Mara Ellison, OD</h2><p class="role">Optometrist</p>
 <p>Finished optometry training in 2014 and has seen patients in Hollis Creek since 2016. Member of the American Optometric Association. Exams, glaucoma suspicion, and dry eye. Cataract and retinal surgery are referred.</p></div></article>
@@ -385,7 +465,8 @@ def insurance_body(current: str) -> str:
         "insurance",
         "Insurance",
         "A sample list for this fictional office. A real desk would check the plan in front of you. Names of well-known plans are examples, not a copied roster from any one practice.",
-    ) + f'''<div class="wrap prose" style="padding-bottom:56px">
+    ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
+<div class="prose">
 <p>Vision plans and medical insurance pay for different things. A vision plan often helps with the refraction and a frame allowance. Medical insurance is what usually applies when the visit is about disease, such as diabetes, glaucoma, or an injury. The person at the desk can say which one they expect to bill. That answer can change after the doctor sees you.</p>
 <ul>
 <li>VSP</li>
@@ -396,6 +477,7 @@ def insurance_body(current: str) -> str:
 <p>If your plan is not on this list, call {PHONE} before you come. Out-of-network benefits are the plan's rules, not a promise from this page.</p>
 <h2 id="payment">Payment</h2>
 <p>Cards, HSA and FSA cards, and checks. The optical takes payment when the glasses are ordered. An exam copay, if there is one, is collected at the visit. This demo does not run a payment form and does not store card numbers.</p>
+</div>
 </div>'''
 
 
@@ -415,7 +497,7 @@ def reviews_body(current: str) -> str:
         "google-reviews",
         "Google reviews",
         "These four reviews were written for the demo. They are not from Google, not from a review widget, and not from any real patient. The link in the navigation is this page.",
-    ) + f'<div class="wrap" style="padding:8px 0 56px"><p class="demo-note">Sample Google-style reviews for a fictional practice. Nothing here was scraped from a live listing.</p>{blocks}</div>'
+    ) + f'<div class="wrap" data-section style="padding-top:8px;padding-bottom:56px"><p class="demo-note">Sample Google-style reviews for a fictional practice. Nothing here was scraped from a live listing.</p>{blocks}</div>'
 
 
 def blog_body(current: str) -> str:
@@ -424,7 +506,7 @@ def blog_body(current: str) -> str:
         "blog",
         "Blog",
         "Three short notes from the fictional office. They are general education, not a diagnosis.",
-    ) + '''<div class="wrap" style="padding-bottom:56px"><ul class="posts">
+    ) + '''<div class="wrap" data-section style="padding-bottom:56px"><ul class="posts">
 <li><a href="exam-check.html#what-we-check-in-a-comprehensive-eye-exam">What we check in a comprehensive eye exam</a><span>12 Oct 2026 · About a 4 minute read</span></li>
 <li><a href="stale-prescription.html#when-a-glasses-prescription-goes-stale">When a glasses prescription goes stale</a><span>3 Jun 2026 · About a 3 minute read</span></li>
 <li><a href="comfortable-frames.html#frames-that-stay-comfortable">Frames that stay comfortable</a><span>18 Mar 2026 · About a 3 minute read</span></li>
@@ -433,7 +515,7 @@ def blog_body(current: str) -> str:
 
 def post(current, heading_id, heading, date, paragraphs, figure=""):
     body = "\n".join(f"<p>{p}</p>" for p in paragraphs)
-    return page_h(current, heading_id, heading, date) + f'<div class="wrap prose" style="padding-bottom:56px">{figure}{body}<p><a href="blog.html#blog">Blog</a></p></div>'
+    return page_h(current, heading_id, heading, date) + f'<div class="wrap" data-section style="padding-bottom:56px"><div class="prose">{figure}{body}<p><a href="blog.html#blog">Blog</a></p></div></div>'
 
 
 def contact_body(current: str) -> str:
@@ -449,7 +531,7 @@ def contact_body(current: str) -> str:
         "contact",
         "Contact",
         "Call for urgent problems and for anything you would rather not type. This page has no message form, so a symptom never lands in an inbox from here.",
-    ) + f'''<div class="wrap" style="padding-bottom:56px">
+    ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
 <div class="split intro">
 <div class="prose">
 <p>Phone <a href="tel:{TEL}">{PHONE}</a><br>Fax (463) 555-0149</p>
@@ -469,7 +551,7 @@ def appointment_body(current: str) -> str:
         "request-an-appointment",
         "Request an appointment",
         "Tell the fictional desk what kind of routine visit you want. This control does not submit. A real office would hand the request to a scheduling system covered by a business associate agreement.",
-    ) + f'''<div class="wrap" style="padding:12px 0 56px"><div class="split intro">
+    ) + f'''<div class="wrap" data-section style="padding-top:12px;padding-bottom:56px"><div class="split intro">
 <div>
 <p class="demo-note" id="appt-note"><b>Nothing you type is sent or saved.</b> There is no form action, no email, and no account. Closing the page drops the text. Please do not put symptoms or a medical history in a scheduling box. Call {PHONE} if the problem is urgent.</p>
 <div id="appt-ui" style="margin-top:18px">
@@ -503,7 +585,8 @@ def history_body(current: str) -> str:
         "new-patient-form",
         "New patient form",
         "A digital history, shown as a layout. It is not a file you can mail in, and this public demo is not the place a real answer should be stored.",
-    ) + f'''<div class="wrap prose" style="padding:8px 0 56px">
+    ) + f'''<div class="wrap" data-section style="padding-top:8px;padding-bottom:56px">
+<div class="prose">
 <div class="demo-note"><b>Nothing you type is sent or saved.</b> The fields are not inside a form that can submit. This page does not email, does not call a server, and does not write the answers to storage. When you finish, the script clears the fields. With JavaScript off, the button does nothing and the text still never leaves the browser.</div>
 <h2 id="how-a-real-office-collects-this">How a real office collects this</h2>
 <p>A covered health care provider that conducts standard electronic transactions, such as claims, has to protect protected health information. History answers tied to a name are that kind of information. The pattern this demo is illustrating:</p>
@@ -559,6 +642,7 @@ def history_body(current: str) -> str:
 <div class="done" id="history-done" hidden tabindex="-1"><h2>Nothing was sent</h2>
 <p>The fields were cleared in the browser. No server received them, and this page has nowhere to store them. In a real practice you would be inside the portal, the acknowledgment would be kept with the record, and the history would be available to the doctor at the visit.</p></div>
 </div>
+</div>
 </div>'''
 
 
@@ -568,9 +652,10 @@ def privacy_body(current: str) -> str:
         "notice-of-privacy-practices",
         "Notice of privacy practices",
         "A demonstration of the topics 45 CFR 164.520 requires a real notice to cover. This is not a notice in effect for a real covered entity, and it is not legal advice.",
-    ) + f'''<div class="wrap prose" style="padding-bottom:64px">
+    ) + f'''<div class="wrap" data-section style="padding-bottom:64px">
+<div class="prose">
 <p class="demo-note">Sample notice for the fictional practice Hollis Creek Eye Care. Effective date of this sample text: December 2, 2026, the day it was published in this demo. A real notice's effective date cannot be earlier than the day that notice is published.</p>
-<p><strong>THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.</strong></p>
+<p class="npp-required">THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.</p>
 <p>That header is required text for a real notice under 45 CFR 164.520(b)(1)(i). It is printed here so the demo shows the real sentence. It does not turn this page into a notice you can rely on for care.</p>
 <h2>Uses without a separate authorization</h2>
 <p><b>Treatment.</b> The doctor may share exam findings with another clinician who is treating you, for example the surgeon who will remove a cataract.</p>
@@ -597,6 +682,7 @@ def privacy_body(current: str) -> str:
 <h2>What this demo itself does</h2>
 <p>The public pages do not collect protected health information. The new-patient questions cannot be posted. There is no analytics script and no advertising pixel that could receive what you type. That is how this demo stays out of the business of holding medical records. It is not a claim that a static website is "HIPAA certified." Certification of that kind is not what the rule provides.</p>
 <p>A final rule published at 91 FR 74848 on November 19, 2026, revises parts of the Privacy Rule, including the notice. It is effective January 19, 2027, with a compliance date of July 19, 2027. This sample follows the notice requirements in effect on December 2, 2026. A real office would read that rule before the compliance date rather than treat this page as the update.</p>
+</div>
 </div>'''
 
 
@@ -606,11 +692,13 @@ def accessibility_body(current: str) -> str:
         "accessibility",
         "Accessibility",
         "What this demo actually does, and where to call if a page gets in the way. There is no trouble-report form, so a health detail is not the price of reporting a barrier.",
-    ) + f'''<div class="wrap prose" style="padding-bottom:56px">
-<p>Pages use one main region, a skip link, visible focus, and labels on the fields. Text on the hero is dark on white. The frame gallery filters with buttons, so choosing Metal does not load a new page. Motion is limited when the browser asks for less motion.</p>
+    ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
+<div class="prose">
+<p>Pages use one main region, a skip link, visible focus, and labels on the fields. Text on the photo hero is white over a dark green scrim, checked at 4.5:1. The frame gallery filters with buttons, so choosing Metal does not load a new page. Motion is limited when the browser asks for less motion.</p>
 <p>Photographs have a stated width and height. Frame drawings are labeled in text under the picture, and the drawing itself is hidden from assistive technology so the name is not read twice.</p>
 <p>This page does not claim a finished WCAG audit, and it does not claim conformance at a level. If something blocks you, call {PHONE}. That is a phone call, not a form.</p>
 <p><a href="{href(current, "contact", "contact")}">Contact</a></p>
+</div>
 </div>'''
 
 

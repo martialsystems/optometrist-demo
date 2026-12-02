@@ -96,4 +96,38 @@
       done.focus();
     });
   }
+
+  function jumpHash() {
+    var hash = location.hash;
+    if (!hash || hash === "#") return;
+    var id = decodeURIComponent(hash.slice(1));
+    var el = document.getElementById(id);
+    if (!el) return;
+    var header = document.querySelector("header.site");
+    var ht = header ? header.getBoundingClientRect().bottom : 0;
+    var y = window.scrollY + el.getBoundingClientRect().top - ht - 12;
+    var html = document.documentElement;
+    var prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto";
+    window.scrollTo(0, Math.max(0, Math.round(y)));
+    html.style.scrollBehavior = prev;
+  }
+  var jumpTries = 0;
+  function keepJump() {
+    jumpHash();
+    jumpTries += 1;
+    if (jumpTries < 40) setTimeout(keepJump, 50);
+  }
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  keepJump();
+  window.addEventListener("load", function () { jumpTries = 0; keepJump(); });
+  window.addEventListener("pageshow", jumpHash);
+  window.addEventListener("hashchange", function () { jumpTries = 0; keepJump(); });
+  function stopJump() { jumpTries = 99; }
+  window.addEventListener("wheel", stopJump, { passive: true });
+  window.addEventListener("touchstart", stopJump, { passive: true });
+  window.addEventListener("keydown", function (e) {
+    var keys = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"];
+    if (keys.indexOf(e.key) !== -1) stopJump();
+  });
 })();

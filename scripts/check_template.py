@@ -111,9 +111,14 @@ def main() -> int:
     css = (ROOT / "style.css").read_text(encoding="utf-8")
     if "align-items:start" not in css:
         errors.append("split headers are not top-aligned (align-items:start missing)")
-    if ".hero h1{color:#14261c;background:#fff}" not in css:
-        errors.append("hero h1 is not locked to #14261c on #fff")
-    ratio = contrast("#14261c", "#ffffff")
+    if ".hero h1{color:#fff" in css:
+        # Photo hero: white type over the #0c201c scrim. layout_check samples real pixels.
+        ratio = contrast("#ffffff", "#0c201c")
+    elif ".hero h1{color:#14261c;background:#fff}" in css:
+        ratio = contrast("#14261c", "#ffffff")
+    else:
+        errors.append("hero h1 is not locked to a checked color")
+        ratio = 0.0
     if ratio < 4.5:
         errors.append(f"hero text contrast {ratio:.2f} is below AA 4.5")
     for token in css.split("max-width:"):
