@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Martial Systems LLC. All rights reserved.
-"""Design checks for the Hollis Creek demo.
+"""Design checks for the Hollis Creek Eye Care demo.
 
-The shared site-template folder was not mounted in this environment.
-These checks cover the rules that were named with the task:
+A quick first pass only. The real checks are the site-template tools
+(layout_check, link_check, empty_band_check) and full-size screenshots.
+These cover:
 one content container, split headers top-aligned, hero text at AA,
 same-page clicks that do not reload, and links that land on a heading
 whose text matches the link.
@@ -53,14 +54,14 @@ class Page(HTMLParser):
         classes = set(ad.get("class", "").split())
         if tag == "form":
             self.forms += 1
-        if "wrap" in classes:
+        if "container" in classes:
             if self.wrap_depth:
                 self.nested_wrap = True
             self.wrap_depth += 1
         heading = tag in {"h1", "h2", "h3", "h4", "h5", "h6"}
         capture = heading or self._link is not None
         if tag not in VOID:
-            self._stack.append((tag, "wrap" in classes, capture))
+            self._stack.append((tag, "container" in classes, capture))
         if heading:
             self._buf = []
             if ad.get("id"):
@@ -68,8 +69,10 @@ class Page(HTMLParser):
                 self._pending_id = ad["id"]
             else:
                 self._pending_id = ""
-        if tag == "a" and "href" in ad and "skip" not in classes:
+        # Brand/home logo links are exempt, matching the shared link_check.mjs rule.
+        if tag == "a" and "href" in ad and "skip" not in classes and "brand" not in classes and "brand-link" not in classes:
             self._link = []
+            self._aria = ad.get("aria-label", "")
             self._href = ad["href"]
             self._skip_link = False
         if tag == "a" and "skip" in classes:
@@ -87,7 +90,7 @@ class Page(HTMLParser):
                 self.headings[self._pending_id] = text
             self._buf = []
         if start == "a" and self._link is not None:
-            text = " ".join("".join(self._link).split())
+            text = getattr(self, "_aria", "") or " ".join("".join(self._link).split())
             if text and not self._skip_link:
                 self.links.append((self._href, text))
             self._link = None
@@ -109,11 +112,11 @@ def load(path: Path) -> Page:
 def main() -> int:
     errors: list[str] = []
     css = (ROOT / "style.css").read_text(encoding="utf-8")
-    if "align-items:start" not in css:
-        errors.append("split headers are not top-aligned (align-items:start missing)")
+    if "align-items:first baseline" not in css:
+        errors.append("split headers are not baseline-aligned (align-items:first baseline missing)")
     if ".hero h1{color:#fff" in css:
-        # Photo hero: white type over the #0c201c scrim. layout_check samples real pixels.
-        ratio = contrast("#ffffff", "#0c201c")
+        # Photo hero: white type over the --scrim-strong #081626. layout_check samples real pixels.
+        ratio = contrast("#ffffff", "#081626")
     elif ".hero h1{color:#14261c;background:#fff}" in css:
         ratio = contrast("#14261c", "#ffffff")
     else:
@@ -121,25 +124,24 @@ def main() -> int:
         ratio = 0.0
     if ratio < 4.5:
         errors.append(f"hero text contrast {ratio:.2f} is below AA 4.5")
-    for token in css.split("max-width:"):
-        if token == css.split("max-width:")[0]:
-            continue
-        value = token.split(";", 1)[0].split("}", 1)[0].strip()
-        if value not in {"var(--max)", "42rem"}:
+    import re
+    for m in re.finditer(r"(?<!\()max-width:([^;}]+)", css):
+        value = m.group(1).strip()
+        if value not in {"var(--max)", "var(--measure)", "var(--space-8)", "40rem", "42rem", "100%", "none"}:
             errors.append(f"unexpected max-width: {value}")
 
     pages = {p.name: load(p) for p in sorted(ROOT.glob("*.html"))}
     for name, page in pages.items():
         if page.nested_wrap:
-            errors.append(f"{name}: nested .wrap")
+            errors.append(f"{name}: nested .container")
         if page.forms:
             errors.append(f"{name}: has a form element")
         html = (ROOT / name).read_text(encoding="utf-8").lower()
-        for banned in ("mansueto", "wagner", "dramansueto", "samuel"):
+        for banned in ("wagner", "samuel", "mansueto", "dyer", "richard road", "864-1430", "logo-practice", "staff-", "img/brands/"):
             if banned in html:
                 errors.append(f"{name}: contains {banned}")
         if "demo-bar" not in html or "fictional" not in html:
-            errors.append(f"{name}: missing fictional demo label")
+            errors.append(f"{name}: missing demo label")
         for href, text in page.links:
             if href.startswith(("tel:", "mailto:", "https://", "http://")):
                 continue

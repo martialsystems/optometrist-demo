@@ -1,7 +1,8 @@
 /* Copyright (c) 2026 Martial Systems LLC. All rights reserved.
    Local behavior only. Does not send, store, or log what a visitor types. */
 (function () {
-  var el = document.getElementById("open-status");
+  var statusEls = document.querySelectorAll(".status[data-hours]");
+  var el = statusEls[0];
   if (el) {
     var map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
     var spec = {};
@@ -26,17 +27,43 @@
     var row = document.querySelector('.hours tr[data-day="' + day + '"]');
     if (row) row.classList.add("is-today");
     var span = spec[String(day)] || "closed";
-    var open = false;
+    var open = false, start = 0, end = 0;
     if (span !== "closed") {
       var ab = span.split("-");
       var a = parseInt(ab[0], 10);
       var b = parseInt(ab[1], 10);
-      var start = Math.floor(a / 100) * 60 + (a % 100);
-      var end = Math.floor(b / 100) * 60 + (b % 100);
+      start = Math.floor(a / 100) * 60 + (a % 100);
+      end = Math.floor(b / 100) * 60 + (b % 100);
       open = mins >= start && mins < end;
     }
-    el.classList.add(open ? "open" : "closed");
-    el.querySelector("b").textContent = open ? "Open now" : "Closed now";
+    function clock(m) {
+      var h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return h + ":" + (mm < 10 ? "0" : "") + mm + " " + ap;
+    }
+    function startOf(d) {
+      var s = spec[String(d)];
+      if (!s || s === "closed") return null;
+      var v = parseInt(s.split("-")[0], 10);
+      return Math.floor(v / 100) * 60 + (v % 100);
+    }
+    var names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var text;
+    if (open) {
+      text = "Open today until " + clock(end);
+    } else if (span !== "closed" && mins < start) {
+      text = "Opens today at " + clock(start);
+    } else {
+      text = "Closed now";
+      for (var i = 1; i <= 7; i++) {
+        var d = (day + i) % 7, st = startOf(d);
+        if (st !== null) { text += " · opens " + (i === 1 ? "tomorrow" : names[d]) + " " + clock(st); break; }
+      }
+    }
+    Array.prototype.forEach.call(statusEls, function (s) {
+      s.classList.add(open ? "open" : "closed");
+      s.querySelector("b").textContent = text;
+    });
   }
 
   document.querySelectorAll("[data-filter]").forEach(function (btn) {
@@ -97,37 +124,34 @@
     });
   }
 
-  function jumpHash() {
-    var hash = location.hash;
-    if (!hash || hash === "#") return;
-    var id = decodeURIComponent(hash.slice(1));
-    var el = document.getElementById(id);
-    if (!el) return;
-    var header = document.querySelector("header.site");
-    var ht = header ? header.getBoundingClientRect().bottom : 0;
-    var y = window.scrollY + el.getBoundingClientRect().top - ht - 12;
-    var html = document.documentElement;
-    var prev = html.style.scrollBehavior;
-    html.style.scrollBehavior = "auto";
-    window.scrollTo(0, Math.max(0, Math.round(y)));
-    html.style.scrollBehavior = prev;
-  }
-  var jumpTries = 0;
-  function keepJump() {
-    jumpHash();
-    jumpTries += 1;
-    if (jumpTries < 40) setTimeout(keepJump, 50);
-  }
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  keepJump();
-  window.addEventListener("load", function () { jumpTries = 0; keepJump(); });
-  window.addEventListener("pageshow", jumpHash);
-  window.addEventListener("hashchange", function () { jumpTries = 0; keepJump(); });
-  function stopJump() { jumpTries = 99; }
-  window.addEventListener("wheel", stopJump, { passive: true });
-  window.addEventListener("touchstart", stopJump, { passive: true });
-  window.addEventListener("keydown", function (e) {
-    var keys = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"];
-    if (keys.indexOf(e.key) !== -1) stopJump();
+})();
+
+/* Carousels: arrows scroll one card; data-auto rotates every 6s, pauses on hover/focus and for reduced motion. */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".carousel").forEach(function (c) {
+    var track = c.querySelector(".track");
+    function step(dir) {
+      var slide = track.querySelector(".slide");
+      if (!slide) return;
+      var w = slide.getBoundingClientRect().width + 14;
+      var max = track.scrollWidth - track.clientWidth - 2;
+      if (dir > 0 && track.scrollLeft >= max) track.scrollTo({ left: 0 });
+      else if (dir < 0 && track.scrollLeft <= 2) track.scrollTo({ left: max + 2 });
+      else track.scrollBy({ left: dir * w });
+    }
+    c.querySelectorAll(".car-btn").forEach(function (b) {
+      b.addEventListener("click", function () { step(+b.getAttribute("data-dir")); });
+    });
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    });
+    if (c.hasAttribute("data-auto") && !reduce) {
+      var paused = false;
+      ["mouseenter", "focusin", "touchstart"].forEach(function (ev) { c.addEventListener(ev, function () { paused = true; }, { passive: true }); });
+      ["mouseleave", "focusout"].forEach(function (ev) { c.addEventListener(ev, function () { paused = false; }); });
+      setInterval(function () { if (!paused && !document.hidden) step(1); }, 6000);
+    }
   });
 })();

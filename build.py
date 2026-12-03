@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Martial Systems LLC. All rights reserved.
-"""Write the static Hollis Creek Eye Care demo."""
+"""Write the static demo site for Hollis Creek Eye Care, a fictional optometry practice."""
 
 from __future__ import annotations
 
+import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 ORIGIN = "https://martialsystems.github.io/optometrist-demo"
 PHONE = "(463) 555-0148"
 TEL = "+14635550148"
+ADDR = "18 Lantern Street"
+CITY = "Hollis Creek, IN 46000"
 
 HOURS = [
     ("1", "Monday", "8:30 AM – 5:30 PM"),
@@ -17,7 +21,7 @@ HOURS = [
     ("3", "Wednesday", "8:30 AM – 5:30 PM"),
     ("4", "Thursday", "8:30 AM – 7:00 PM"),
     ("5", "Friday", "8:30 AM – 3:00 PM"),
-    ("6", "Saturday", "8:30 AM – noon"),
+    ("6", "Saturday", "8:30 AM – 12:00 PM"),
     ("0", "Sunday", "Closed"),
 ]
 
@@ -29,20 +33,39 @@ def href(current: str, page: str, anchor: str) -> str:
     return f"{filename}#{anchor}"
 
 
+REVIEWS = [
+    ("Sample", "Priya N.", "They told me which part of the visit was my vision plan and which part was medical insurance before I ordered contacts. No surprises on the bill."),
+    ("Sample", "Owen H.", "Seen the same day for a red, painful eye. They also told me plainly when a red eye should go to the emergency room instead."),
+    ("Sample", "Helen C.", "The optician looked at the glasses I walked in with before suggesting a different frame size. The new pair doesn't slide down my nose."),
+    ("Sample", "Marcus H.", "Saturday morning was the only time I could bring my son. The visit started on time and the doctor talked to him, not just to me."),
+    ("Sample", "Renee L.", "Dr. Ellison explained my eye pressure numbers and what we're watching for. I left knowing when to come back and why."),
+    ("Sample", "Tom B.", "My first contact lens fitting. They had me put the lenses in and take them out until I could do it without help."),
+]
+
+POSTS = [
+    ("exam-check", "what-we-check-in-a-comprehensive-eye-exam", "What we check in a comprehensive eye exam", "12 Oct 2026 · About a 4 minute read", "phoropter", [400, 640, 960], 960, 720, "A phoropter, the instrument used to measure a glasses prescription, mounted in an exam room."),
+    ("stale-prescription", "when-a-glasses-prescription-goes-stale", "When a glasses prescription goes stale", "3 Jun 2026 · About a 3 minute read", "readers", [560, 960], 960, 540, "A pair of orange reading glasses on a wooden table."),
+    ("comfortable-frames", "frames-that-stay-comfortable", "Frames that stay comfortable", "18 Mar 2026 · About a 3 minute read", "woodframes", [400, 640, 960], 960, 720, "Several eyeglass frames laid out on a wooden surface."),
+]
+
+POST_EX = {'exam-check': 'The glasses are the last step. The doctor measures how each eye sees on its own, how the two work together, and checks the health of the eye.', 'stale-prescription': 'Squinting at road signs, taking your glasses off to read a phone, or headaches after desk work are reasons to be measured again.', 'comfortable-frames': "A frame that feels light in the hand can still hurt at 4 p.m. Usually it's the bridge, the temples, or lenses heavier than the frame was built for."}
+
+
+
 def hours_table() -> str:
     rows = "\n".join(
         f'<tr data-day="{n}"><th scope="row">{day}</th><td>{span}</td></tr>'
         for n, day, span in HOURS
     )
-    return f'<table class="hours"><caption class="hint">Office hours</caption>{rows}</table>'
+    return f'<table class="hours"><caption>Office hours</caption>{rows}</table>'
 
 
-def status_block() -> str:
+def status_badge(el_id: str = "open-status") -> str:
+    """Open/closed line. site.js fills in the text from data-hours."""
     return (
-        '<p class="status" id="open-status" data-tz="America/Indiana/Indianapolis" '
+        f'<p class="status" id="{el_id}" data-tz="America/Chicago" '
         'data-hours="0:closed,1:0830-1730,2:0830-1900,3:0830-1730,4:0830-1900,5:0830-1500,6:0830-1200">'
-        '<span class="dot" aria-hidden="true"></span><b>See the hours below</b></p>'
-        + hours_table()
+        '<span class="dot" aria-hidden="true"></span><b>Office hours are in Visit</b></p>'
     )
 
 
@@ -50,7 +73,7 @@ def picture(name: str, widths: list[int], w: int, h: int, alt: str, priority: bo
     avif = ", ".join(f"img/{name}-{x}.avif {x}w" for x in widths)
     webp = ", ".join(f"img/{name}-{x}.webp {x}w" for x in widths)
     extra = ' fetchpriority="high"' if priority else (' loading="eager" decoding="async"' if eager else ' loading="lazy" decoding="async"')
-    sizes = sizes or "(min-width:960px) 720px, calc(100vw - 40px)"
+    sizes = sizes or "(min-width:1000px) 600px, calc(100vw - 2rem)"
     return (
         f'<picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">'
         f'<source type="image/webp" srcset="{webp}" sizes="{sizes}">'
@@ -58,35 +81,83 @@ def picture(name: str, widths: list[int], w: int, h: int, alt: str, priority: bo
     )
 
 
+def split_head(kicker: str, heading_id: str, heading: str, intro: str = "", level: str = "h2") -> str:
+    intro_html = f'<p class="split-head__intro">{intro}</p>' if intro else ""
+    return (
+        f'<div class="split-head" data-split-head><div class="split-head__title"><p class="kicker">{kicker}</p>'
+        f'<{level} id="{heading_id}">{heading}</{level}></div>{intro_html}</div>'
+    )
+
+
+def carousel(label: str, slides: list[str], auto: bool = False, single: bool = False) -> str:
+    items = "".join(f'<div class="slide" role="group" aria-roledescription="slide" aria-label="{i + 1} of {len(slides)}">{s}</div>' for i, s in enumerate(slides))
+    cls = "carousel single" if single else "carousel"
+    return (
+        f'<div class="{cls}" role="region" aria-roledescription="carousel" aria-label="{label}"{" data-auto" if auto else ""}>'
+        f'<div class="track" tabindex="0" data-layout-ignore>{items}</div>'
+        '<div class="car-nav"><button type="button" class="car-btn" data-dir="-1" aria-label="Previous">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
+        '<button type="button" class="car-btn" data-dir="1" aria-label="Next">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>'
+    )
+
+
+def review_card(src: str, name: str, text: str, h: str = "h3") -> str:
+    return f'<article class="review"><span class="source">{src}</span><{h}>{name}</{h}><p>{text}</p></article>'
+
+
+def review_carousel() -> str:
+    return carousel("Patient reviews", [review_card(*r) for r in REVIEWS], auto=True)
+
+
+def post_card(page, anchor, title, meta, img, widths, w, h, alt) -> str:
+    return (
+        f'<article class="post-card">{picture(img, widths, w, h, alt, sizes="(min-width:1000px) 640px, 90vw")}'
+        f'<div class="pc-b"><p class="pc-d">{meta}</p><h3 class="pc-t"><a href="{page}.html#{anchor}">{title}</a></h3>'
+        f'<p class="pc-x">{POST_EX[page]}</p><span class="pc-more" aria-hidden="true">Read the post →</span></div></article>'
+    )
+
+
+def post_carousel() -> str:
+    return carousel("Blog posts", [post_card(*p) for p in POSTS], single=True)
+
+
+MARK = ('<svg class="brand__mark" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">'
+        '<rect width="48" height="48" rx="12" fill="#1f4e79"/>'
+        '<path d="M7 24c4.5-7 10.2-10.5 17-10.5S36.5 17 41 24c-4.5 7-10.2 10.5-17 10.5S11.5 31 7 24z" fill="none" stroke="#fff" stroke-width="2.6"/>'
+        '<circle cx="24" cy="24" r="6.2" fill="#f2b84b"/><circle cx="24" cy="24" r="2.6" fill="#1f4e79"/></svg>')
+
+
+NAV = [
+    ("Services", "services", "services"),
+    ("Our team", "team", "our-team"),
+    ("Insurance", "insurance", "insurance"),
+    ("FAQ", "faq", "faq"),
+    ("Reviews", "reviews", "reviews"),
+    ("Blog", "blog", "blog"),
+    ("Gallery", "gallery", "gallery"),
+]
+
+
 def nav(current: str) -> str:
-    items = [
-        ("Services", "services", "services"),
-        ("Our team", "team", "our-team"),
-        ("Gallery", "gallery", "gallery"),
-        ("Insurance", "insurance", "insurance"),
-        ("Blog", "blog", "blog"),
-        ("Google reviews", "reviews", "google-reviews"),
-    ]
-    more = items + [
-        ("Eye exams", "services", "eye-exams"),
-        ("Emergency care", "services", "emergency-care"),
-        ("Glasses and contacts", "services", "glasses-and-contacts"),
-        ("Children's eye exams", "services", "childrens-eye-exams"),
-        ("FAQ", "index", "faq"),
-        ("New patient form", "health-history", "new-patient-form"),
+    more = NAV + [
         ("Contact", "contact", "contact"),
+        ("New patient form", "health-history", "new-patient-form"),
         ("Request an appointment", "appointment", "request-an-appointment"),
     ]
-    desk = "\n".join(f'<a href="{href(current, p, a)}">{label}</a>' for label, p, a in items)
-    mob = "\n".join(f'<a href="{href(current, p, a)}">{label}</a>' for label, p, a in more)
-    brand = href(current, "index", "hollis-creek-eye-care")
-    return f'''<header class="site"><div class="wrap">
-<a class="brand" href="{brand}"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b4f45"/><circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="#fff"/></svg>
-<b>Hollis Creek Eye Care</b></a>
-<nav class="main" aria-label="Main">{desk}</nav>
+    def link(label, p, a):
+        cur = ' aria-current="page"' if p == current and p != "index" else ""
+        return f'<a href="{href(current, p, a)}"{cur}>{label}</a>'
+    desk = "\n".join(link(*i) for i in NAV)
+    mob = "\n".join(link(*i) for i in more)
+    phone_svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
+    return f'''<header class="site-nav" data-nav><div class="container">
+<a class="brand" href="{href(current, "index", "top")}">{MARK}<span class="brand__name"><b>Hollis Creek</b><small>Eye Care · Optometry</small></span></a>
+<nav class="site-nav__links" aria-label="Main">{desk}</nav>
 <a class="hcall" href="tel:{TEL}">{PHONE}</a>
-<a class="btn sm hreq" href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a>
-<details class="menu"><summary class="nav-menu-btn" data-menu>Menu</summary><nav class="drop nav-menu-panel" aria-label="Menu">{mob}</nav></details>
+<a class="hcall-icon" href="tel:{TEL}" aria-label="Call {PHONE}">{phone_svg}</a>
+<a class="button button--sm hreq" href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a>
+<details class="menu"><summary data-menu>Menu</summary><nav class="drop" aria-label="Menu">{mob}</nav></details>
 </div></header>'''
 
 
@@ -94,48 +165,32 @@ def footer(current: str) -> str:
     def a(label, page, anchor):
         return f'<li><a href="{href(current, page, anchor)}">{label}</a></li>'
 
-    return f'''<footer class="site"><div class="wrap"><div class="grid">
-<div><h2>Hollis Creek Eye Care</h2>
-<p>18 Lantern Street<br>Hollis Creek, IN 46000</p>
-<p>Phone <a href="tel:{TEL}">{PHONE}</a><br>Fax (463) 555-0149</p>
-<p><a href="https://www.instagram.com/holliscreekeyecare.demo/" rel="noopener noreferrer">Instagram</a>
-<span class="sample">Sample</span></p></div>
-<div><h2>Office hours</h2>
-<p>Mon, Wed 8:30 AM – 5:30 PM<br>Tue, Thu 8:30 AM – 7:00 PM<br>Fri 8:30 AM – 3:00 PM<br>Sat 8:30 AM – noon<br>Sun closed</p></div>
+    return f'''<footer class="site-footer"><div class="container">
+<div class="cols">
+<div class="foot-id"><a class="brand-link foot-brand" href="{href(current, "index", "top")}">{MARK}<span class="foot-name">Hollis Creek Eye Care</span></a>
+<p>Eye exams, glasses, and contacts for the whole family.</p></div>
+<div><h2>The office</h2>
+<p>{ADDR}<br>{CITY}</p>
+<p><a href="tel:{TEL}">{PHONE}</a></p></div>
 <div><h2>Patients</h2><ul>
-{a("Request an appointment", "appointment", "request-an-appointment")}
 {a("New patient form", "health-history", "new-patient-form")}
-{a("Insurance", "insurance", "insurance")}
-{a("Google reviews", "reviews", "google-reviews")}
-{a("Blog", "blog", "blog")}
-{a("Gallery", "gallery", "gallery")}
 {a("Contact", "contact", "contact")}
-{a("Visit", "contact", "visit")}
 {a("Accessibility", "accessibility", "accessibility")}
 {a("Notice of privacy practices", "privacy", "notice-of-privacy-practices")}
+{a("Photo credits", "gallery", "photo-credits")}
 </ul></div>
 </div>
-<div class="fine"><p>This is a demo website for a fictional practice. Hollis Creek Eye Care, its doctors, address, phone numbers, insurance notes, and reviews are made up. Nothing on this site is medical advice or a real Notice of Privacy Practices.</p>
-<p>Concept site by <a href="https://martialwebstudios.com/">Martial Web Studios</a>.</p></div>
-</div></footer>
-<div class="dock"><a class="btn ghost" href="tel:{TEL}">Call</a>
-<a class="btn" href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a></div>'''
-
+<div class="fine"><p>Hollis Creek Eye Care is a fictional practice. Its doctors, address, phone number, and reviews are made up, and nothing on this site is medical advice. Photos are real, from Wikimedia Commons, and listed under <a href="{href(current, "gallery", "photo-credits")}">Photo credits</a>. Demo site by <a href="https://martialwebstudios.com/">Martial Web Studios</a>.</p></div>
+</div></footer>'''
 
 
 def mws_dock(current: str) -> str:
-    """Same contact dock as the other Martial Web Studios demos. Call and Request
-    are marked dup because the mobile bar already has them. Chat is filled in by
-    chat-widget.js. Demo mode never calls /api/chat."""
+    """Martial Web Studios contact dock. Call and Request live in the header and hero,
+    so the dock only carries Visit and Chat. Chat is filled in by chat-widget.js."""
     visit = "#visit" if current == "index" else href(current, "contact", "visit")
-    appt = href(current, "appointment", "request-an-appointment")
-    phone_svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
-    cal_svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'
     pin_svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>'
     chat_svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>'
-    return f"""<nav class="mws-dock" aria-label="Contact options"><a class="mws-dock-i mws-dock-dup" href="tel:{TEL}">{phone_svg}<span>Call</span></a>
-<a class="mws-dock-i mws-dock-dup" href="{appt}">{cal_svg}<span>Request an appointment</span></a>
-<a class="mws-dock-i" href="{visit}">{pin_svg}<span>Visit</span></a>
+    return f"""<nav class="mws-dock" aria-label="Contact options"><a class="mws-dock-i" href="{visit}">{pin_svg}<span>Visit</span></a>
 <button type="button" class="mws-dock-i mws-dock-chat" hidden aria-haspopup="dialog" aria-expanded="false" aria-label="Chat with Hollis Creek Eye Care">{chat_svg}
 <span>Chat</span></button></nav>"""
 
@@ -148,393 +203,359 @@ def layout(current: str, title: str, description: str, body: str, extra_head: st
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>{title}</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{canonical}">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 {extra_head}</head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<div class="demo-bar" role="note"><div class="wrap"><span class="demo-tag">Demo</span> Concept site for a fictional practice. The doctors, hours, address, phone numbers, and reviews on this site are made up.</div></div>
-<div class="alert" role="note"><div class="wrap"><strong>If this is an eye emergency, call <a href="tel:911">911</a>.</strong> Sudden vision loss, chemical exposure, or a penetrating injury should not wait on a web form.</div></div>
+<div class="site-chrome">
+<div class="demo-bar" role="note"><div class="container"><span class="demo-tag">Demo</span> A fictional practice<span class="hide-sm">. The names, address, phone number, and reviews are made up</span>. Built by <a href="https://martialwebstudios.com/">Martial Web Studios</a>.</div></div>
+<div class="alert" role="note"><div class="container"><strong>If this is an eye emergency, call <a href="tel:911">911</a>.</strong><span class="hide-sm"> Sudden vision loss, chemical exposure, or a penetrating injury should not wait on a web form.</span></div></div>
 {nav(current)}
+</div>
 <main id="main">
 {body}
 </main>
 {footer(current)}
 {mws_dock(current)}
+<script src="same-page.js" defer></script>
+<script src="scroll-nav.js" defer></script>
 <script src="site.js" defer></script>
-<script src="chat-widget.js" defer data-business="Hollis Creek Eye Care" data-accent="#1b4f45" data-config="chat-config.json" data-demo="true" data-narrow="959px" data-bottom-narrow="calc(80px + env(safe-area-inset-bottom))"></script>
+<script src="chat-widget.js" defer data-business="Hollis Creek Eye Care" data-accent="#1f4e79" data-config="chat-config.json" data-demo="true" data-narrow="959px" data-bottom-narrow="calc(16px + env(safe-area-inset-bottom))"></script>
 </body>
 </html>
 '''
 
 
-def page_h(current: str, heading_id: str, heading: str, lede: str) -> str:
-    return f'''<section class="page-h"><div class="wrap">
-<p class="crumb"><a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a></p>
-<h1 id="{heading_id}">{heading}</h1>
-<p class="lede prose">{lede}</p>
-</div></section>'''
+def page_h(current: str, heading_id: str, heading: str, lede: str, extra: str = "") -> str:
+    crumb = f'<a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a>'
+    return f'<section class="page-head"><div class="container">{split_head(crumb, heading_id, heading, "", "h1")}{extra}</div></section>'
 
 
-FRAMES = [
-    ("metal", "#5c6b73", "Willow", "Thin round metal"),
-    ("acetate", "#a15c2a", "Lantern", "Warm acetate, slight lift at the brow"),
-    ("sun", "#1c1c1c", "Creek", "Dark round sun lenses"),
-    ("kids", "#2f6f4e", "Pine", "Flexible kids' frame"),
-    ("metal", "#8a8478", "Birch", "Light rectangular metal"),
-    ("acetate", "#6b3f55", "Amber", "Smaller acetate for narrow faces"),
-    ("sun", "#3d4a55", "Slate", "Navigator sun frame"),
-    ("kids", "#c47b3a", "Moss", "Kids' frame with a spring hinge"),
-]
+def portrait(name: str) -> str:
+    """Initials, not photos: the people are fictional, so no face stands in for them."""
+    letters = "".join(w[0] for w in name.replace("Dr. ", "").replace(", OD", "").split()[:2])
+    return f'<div class="portrait mono" aria-hidden="true">{letters}</div>'
 
 
-def glasses(color: str) -> str:
-    return (
-        f'<svg viewBox="0 0 200 88" aria-hidden="true"><rect x="10" y="22" width="68" height="42" rx="14" fill="none" stroke="{color}" stroke-width="6"/>'
-        f'<rect x="122" y="22" width="68" height="42" rx="14" fill="none" stroke="{color}" stroke-width="6"/>'
-        f'<path d="M78 43h44M10 36H4M190 36h6" stroke="{color}" stroke-width="6" fill="none"/></svg>'
-    )
+ICONS = {
+    "eye": '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    "alert": '<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>',
+    "glasses": '<svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1.5-6h2M21 14l-1.5-6h-2"/></svg>',
+    "child": '<svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M8 21v-6l-2-3 3-2h6l3 2-2 3v6M10 21v-4h4v4"/></svg>',
+}
 
 
-def services_body(current: str) -> str:
-    return page_h(
-        current,
-        "services",
-        "Services",
-        "Exams, urgent eye problems, glasses, contacts, and children's vision care under one roof.",
-    ) + f'''
-<div class="wrap" data-section style="padding-bottom:48px">
-<section class="blk" style="padding-top:12px">
-<h2 id="eye-exams">Eye exams</h2>
-<div class="prose"><p>A comprehensive exam here checks the prescription, how the eyes move and focus together, the pressure inside the eye, and the health of the front and back of the eye. Many conditions that threaten sight do not announce themselves with blur, so the exam is not only a glasses check.</p>
-<p>Plan on about 45 minutes. Bring the glasses and contacts you actually wear, and the names of any eye drops. Dilation is common; the office will say so before the drops go in, and distance vision can stay blurry for a few hours.</p></div>
-</section>
-<section class="blk">
-<h2 id="emergency-care">Emergency care</h2>
-<div class="prose"><p>Call {PHONE} the same day for a painful red eye, a sudden shower of floaters or flashes, a curtain across the vision, or something that is still in the eye. If the office is closed, the recording says where to go. Chemical burns and penetrating injuries go to the emergency department, not to a routine slot.</p>
-<p><a href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a> is for routine visits. It is the wrong tool when minutes matter.</p></div>
-</section>
-<section class="blk">
-<h2 id="glasses-and-contacts">Glasses and contacts</h2>
-<div class="prose"><p>The optical has a short wall of frames, not a warehouse. Jules Park, the optician, measures the current pair before recommending a new one: bridge fit, where the lens sits, and whether the prescription will be thick at the edge.</p>
-<p>Contact lens fittings are separate from the glasses exam. A new wearer leaves with teaching on insertion, removal, and how long a lens may stay in. An old wearer whose eyes are dry or red may be asked to change the lens type rather than reorder the same box.</p>
-<p>Browse current frame styles in the <a href="{href(current, "gallery", "gallery")}">Gallery</a>.</p></div>
-</section>
-<section class="blk">
-<h2 id="eye-conditions">Eye conditions</h2>
-<div class="prose"><p>The doctors monitor dry eye, glaucoma suspicion, cataracts, and macular changes, and they refer out when a condition needs a surgeon or a retinal specialist. Monitoring means repeating the same measurements over time. It is not a promise to treat every disease inside this office.</p></div>
-</section>
-<section class="blk">
-<h2 id="childrens-eye-exams">Children's eye exams</h2>
-<div class="prose"><p>Children can be examined even when they do not know the alphabet. The visit looks for a prescription that could interfere with school, an eye that turns, and whether the two eyes are working as a pair. The first exam is recommended before first grade unless a pediatrician or a parent sees a turn, a droop, or a lot of squinting sooner.</p></div>
-</section>
-<section class="blk">
-<h2 id="myopia-management">Myopia management</h2>
-<div class="prose"><p>For a child whose nearsightedness is getting stronger each year, the doctors discuss options that aim to slow that change, including special contact lenses and eyedrops used at a low dose. Glasses that only correct today's blur do not do that job. The choice depends on the child's age, prescription, and whether they can handle the daily routine.</p></div>
-</section>
-</div>'''
+def svc_card(icon: str, page: str, anchor: str, title: str, text: str, tone: bool = False) -> str:
+    cls = "card svc tone" if tone else "card svc"
+    return f'<article class="{cls}"><span class="ico" aria-hidden="true">{ICONS[icon]}</span><h3><a href="{page}.html#{anchor}">{title}</a></h3><p>{text}</p></article>'
+
+
+FAQ_BODY = '''<div class="span-4"><figure class="faq-photo">@@FIG@@
+<figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Human_eye_iris_5.jpg" rel="noopener noreferrer">Kamil Saitov</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>, cropped</figcaption></figure></div>
+<div class="faq start-7">
+<details><summary>How often should I have an eye exam?</summary><p>Adults with no new symptoms often come every one to two years. People with diabetes, glaucoma, or a changing prescription come on the schedule the doctor writes down. Children are seen before first grade, then as the school or the doctor asks.</p></details>
+<details><summary>Do you take walk-ins?</summary><p>Urgent problems start with a phone call so the office can hold time. Routine exams are scheduled.</p></details>
+<details><summary>Will my eyes be dilated?</summary><p>Often, yes. The doctor tells you before the drops go in. Your distance vision can stay blurry for a few hours, so you may want someone else to drive.</p></details>
+<details><summary>Does insurance cover an eye exam?</summary><p>Many plans do, but coverage varies. The front desk will help check your benefits. More on the <a href="insurance.html#insurance">Insurance</a> page.</p></details>
+<details><summary>Do you fit contact lenses?</summary><p>Yes. A contact lens fitting is separate from the glasses exam, and new wearers are shown how to put lenses in and take them out.</p></details>
+</div>
+'''
+
+
+def faq_cols() -> str:
+    fig = picture("iris", [400, 640, 960], 960, 720, "Close-up of a human eye showing the detail of the iris", sizes="(min-width:1300px) 400px, (min-width:900px) calc(33vw - 2rem), calc(100vw - 2rem)")
+    return FAQ_BODY.replace("@@FIG@@", fig)
+
+
+def faq_section() -> str:
+    return '<section class="section"><div class="container grid12 faq-grid">\n<div class="faq-head"><p class="kicker">Before your visit</p><h2 id="faq">FAQ</h2></div>\n' + faq_cols() + '</div></section>'
+
+
+def faq_body(current: str) -> str:
+    return page_h(current, "faq", "FAQ", "") + '<section class="section"><div class="container grid12 faq-grid">\n' + faq_cols() + '</div></section>'
 
 
 def index_body() -> str:
-    hero = picture(
-        "hero",
-        [640, 960, 1280],
-        1280,
-        720,
-        "Empty exam room with a phoropter and slit lamp.",
-        priority=True,
-        sizes="100vw",
-        eager=True,
-    )
-    frames = picture(
-        "frames",
-        [640, 960],
-        960,
-        720,
-        "Three unbranded pairs of glasses on a wood table.",
-        eager=True,
-    )
-    shop = picture(
-        "shop",
-        [640, 1120],
-        1120,
-        630,
-        "Brick storefront with a plain green awning and glasses in the window.",
-        eager=True,
-    )
-    waiting = picture("waiting", [640, 960, 1280], 1280, 960, "Empty waiting room with mustard and teal chairs and a terracotta wall.", eager=True)
-    framewall = picture("framewall", [640, 960, 1280], 1280, 960, "Unbranded eyeglasses on a lit sage wall, plus three pairs on a wood table.", eager=True)
-    kids = picture("kids", [640, 960, 1280], 1280, 960, "Empty children\'s exam room with coral and blue walls, a teal chair, and a basket of blocks.", eager=True)
-    contacts = picture("contacts", [640, 960, 1280], 1280, 960, "Unmarked contact lens cases, a small mirror, and a blank bottle on a white counter.", eager=True)
-    home_frames = "".join(f'<article class="frame" data-kind="{k}">{glasses(c)}<p><b>{n}</b><br>{b}</p></article>' for k, c, n, b in FRAMES[:4])
+    hero = picture("hero", [640, 960, 1280, 1600], 1600, 900, "Rows of eyeglass frames on a lit display wall.", priority=True, sizes="100vw")
+    gallery = [
+        ("framewall", [400, 640, 960, 1200], 1200, 900, "Eyeglass frames in several colors on a display rail.", "Frames on the display rail."),
+        ("trays", [400, 640, 960, 1200], 1200, 900, "Eyeglass frames sorted in display trays.", "Trays of frames to try on."),
+        ("examroom", [400, 640, 960, 1200], 1200, 900, "An exam room with a slit lamp and two chairs.", "An exam room."),
+    ]
+    figs = "".join(f'<figure class="photo">{picture(n, ws, w, h, alt, sizes="(min-width:1000px) 400px, (min-width:700px) 50vw, " + ("calc(100vw - 2rem)" if i == 0 else "calc(50vw - 1.5rem)"))}<figcaption>{cap}</figcaption></figure>' for i, (n, ws, w, h, alt, cap) in enumerate(gallery))
     return f'''<section class="hero" data-hero>
 <div class="hero__media">{hero}</div>
-<div class="wrap split hero-grid">
-<div>
-<p class="eyebrow">Family eye care · Hollis Creek, Indiana</p>
+<div class="container"><div class="hero__text">
+<p class="kicker">Family optometry in Hollis Creek</p>
 <h1 id="hollis-creek-eye-care">Hollis Creek Eye Care</h1>
-<p class="lede">Eye exams, glasses, and contacts a few minutes from Lantern Street. Call, or ask for a routine visit online.</p>
+<p class="lede">Eye exams, same-day care for urgent eye problems, glasses, and contacts. Evening and Saturday hours, and new patients are welcome.</p>
 <div class="acts">
-<a class="btn" href="appointment.html#request-an-appointment">Request an appointment</a>
-<a class="btn ghost" href="tel:{TEL}">Call {PHONE}</a>
+<a class="button" href="appointment.html#request-an-appointment">Request an appointment</a>
+<a class="button button--ghost" href="tel:{TEL}">Call {PHONE}</a>
 </div>
-</div>
-<div class="today"><div>{status_block()}
-<p class="hours-short">Mon and Wed 8:30 AM to 5:30 PM. Tue and Thu 8:30 AM to 7:00 PM. Fri 8:30 AM to 3:00 PM. Sat 8:30 AM to noon. Closed Sunday.</p>
-<p style="margin:12px 0 0">18 Lantern Street, Hollis Creek, IN 46000</p>
-<p style="margin:8px 0 0"><a href="#visit">Visit</a></p>
+<div class="hero-meta">{status_badge()}<span>{ADDR}, Hollis Creek</span><span>First visit? Fill out the <a href="health-history.html#new-patient-form">New patient form</a></span></div>
 </div></div>
-</div></section>
-<div class="quick"><div class="wrap"><ul>
-<li><a href="services.html#eye-exams">Eye exams</a><span>Prescription and eye health</span></li>
-<li><a href="services.html#emergency-care">Emergency care</a><span>Call the same day</span></li>
-<li><a href="services.html#glasses-and-contacts">Glasses and contacts</a><span>A short frame wall</span></li>
-<li><a href="services.html#childrens-eye-exams">Children's eye exams</a><span>Before the alphabet</span></li>
-</ul></div></div>
-<section class="blk"><div class="wrap">
-<div class="split intro"><h2 id="services">Services</h2>
-<p class="prose">Most weeks are routine exams and eyewear. Urgent problems are seen by phone first, so the schedule can actually fit them. <a href="services.html#eye-conditions">Eye conditions</a> and <a href="services.html#myopia-management">Myopia management</a> are part of the same practice.</p></div>
-<div class="svc-cards">
-<article><div class="pic">{waiting}</div><div class="body"><h3><a href="services.html#eye-exams">Eye exams</a></h3><p>A full check of your prescription and eye health, usually in about 45 minutes.</p></div></article>
-<article class="tone"><div class="body"><h3><a href="services.html#emergency-care">Emergency care</a></h3><p>Sudden vision loss, a chemical in the eye, or a penetrating injury: call <a href="tel:911">911</a>. Other urgent problems start with a phone call to the office.</p></div></article>
-<article><div class="pic">{framewall}</div><div class="body"><h3><a href="services.html#glasses-and-contacts">Glasses and contacts</a></h3><p>A hand-picked frame wall, fittings by our optician, and contact lens teaching for new wearers.</p></div></article>
-<article><div class="pic">{kids}</div><div class="body"><h3><a href="services.html#childrens-eye-exams">Children's eye exams</a></h3><p>Exams for kids who don't know their letters yet, and on the school's schedule after that.</p></div></article>
+</section>
+<section class="section"><div class="container">
+{split_head("What we do", "services", "Services")}
+<div class="card-grid four">
+{svc_card("eye", "services", "eye-exams", "Eye exams", "Your prescription and a full eye health check. Plan on about 45 minutes.")}
+{svc_card("alert", "services", "emergency-care", "Emergency care", "A painful red eye, new flashes, or something stuck in the eye: call the office the same day.", tone=True)}
+{svc_card("glasses", "services", "glasses-and-contacts", "Glasses and contacts", "An optical with frames for every budget, fitted by our optician.")}
+{svc_card("child", "services", "childrens-eye-exams", "Children's eye exams", "Exams for kids of any age, including kids who don't know their letters yet.")}
 </div>
+<p class="more-line">The practice also treats <a href="services.html#eye-conditions">Eye conditions</a> and offers <a href="services.html#myopia-management">Myopia management</a> for kids.</p>
 </div></section>
-<section class="blk alt"><div class="wrap">
-<div class="split intro"><h2 id="gallery">Gallery</h2>
-<p>A few of the frames on the wall right now, and contact lens care at the optical. <a href="gallery.html#gallery">Gallery</a></p></div>
-<div class="photo-grid">
-<figure class="photo">{frames}<figcaption>A few favorites this season.</figcaption></figure>
-<figure class="photo">{contacts}<figcaption>Contact lens care.</figcaption></figure>
+<section class="section section--panel"><div class="container">
+{split_head("Inside the office", "gallery", "Gallery", "The optical and the exam rooms. Stock changes, so ask about a specific frame when you call.")}
+<div class="photo-grid three">{figs}</div>
+<p class="more-line">More photos in <a href="gallery.html#gallery">Gallery</a>.</p>
+</div></section>
+<section class="section"><div class="container">
+{split_head("The people you'll see", "our-team", "Our team")}
+<div class="team-row">
+<article class="tm">{portrait("Mara Ellison")}<h3>Dr. Mara Ellison, OD</h3><p class="role">Optometrist</p><p>Comprehensive exams, glaucoma care, and dry eye.</p></article>
+<article class="tm">{portrait("Chris Adelman")}<h3>Dr. Chris Adelman, OD</h3><p class="role">Optometrist</p><p>Contact lens fittings and myopia management for kids.</p></article>
+<article class="tm">{portrait("Jules Park")}<h3>Jules Park</h3><p class="role">Optician</p><p>Frame fitting, lens orders, and adjustments.</p></article>
+<article class="tm">{portrait("Dana Ruiz")}<h3>Dana Ruiz</h3><p class="role">Front desk</p><p>Scheduling, check-in, and insurance questions.</p></article>
 </div>
-<div class="frames">{home_frames}</div>
+<p class="more-line">Full bios are on <a href="team.html#our-team">Our team</a>.</p>
 </div></section>
-<section class="blk"><div class="wrap">
-<div class="split intro"><h2 id="our-team">Our team</h2>
-<p>Two optometrists and an optician who measures before recommending. <a href="team.html#our-team">Our team</a></p></div>
-<div class="person"><div class="mono" aria-hidden="true">ME</div><div><h3>Mara Ellison, OD</h3><p class="role">Optometrist</p><p>Sees patients Monday through Friday. Refers cataract and retinal surgery out.</p></div></div>
-<div class="person"><div class="mono" aria-hidden="true">CA</div><div><h3>Chris Adelman, OD</h3><p class="role">Optometrist</p><p>Tuesday and Thursday, including the evening clinics.</p></div></div>
+<section class="section section--tint"><div class="container">
+{split_head("Sample reviews", "reviews", "Reviews")}
+{review_carousel()}
+<p class="more-line">Read them all on <a href="reviews.html#reviews">Reviews</a>.</p>
 </div></section>
-<section class="blk alt"><div class="wrap">
-<div class="split intro"><h2 id="google-reviews">Google reviews</h2>
-<p>What patients mention most: clear answers about insurance and being seen quickly. <a href="reviews.html#google-reviews">Google reviews</a></p></div>
-<div class="reviews">
-<article class="review"><span class="sample">Sample</span><h3>Priya N.</h3><p>They told me which part of the visit was the vision plan and which part was medical insurance before I ordered contacts.</p></article>
-<article class="review"><span class="sample">Sample</span><h3>Owen H.</h3><p>I was seen the same week for a red eye. They also said, plainly, when a red eye should go to the emergency department instead.</p></article>
+{faq_section()}
+<section class="section section--panel"><div class="container">
+{split_head("From the office", "blog", "Blog")}
+{post_carousel()}
+</div></section>
+<section class="section"><div class="container">
+{split_head("Find us", "visit", "Visit")}
+<div class="visit grid12">
+<div class="span-5 visit__info">
+<div class="visit-card">{status_badge("visit-status")}
+<p class="visit-card__addr">{ADDR}<br>{CITY}</p>
+<div class="acts"><a class="button" href="appointment.html#request-an-appointment">Request an appointment</a><a class="button button--ghost" href="tel:{TEL}">Call {PHONE}</a></div>
 </div>
-</div></section>
-<section class="blk"><div class="wrap">
-<h2 id="faq">FAQ</h2>
-<div class="faq prose">
-<details><summary>How often should I have an eye exam?</summary><p>Adults with no new symptoms often come every one to two years. People with diabetes, glaucoma, or a changing prescription come on the schedule the doctor writes down. Children are seen before first grade, then as the school or the doctor asks.</p></details>
-<details><summary>Do you take walk-ins?</summary><p>Urgent problems start with a phone call so the office can hold time. Routine exams are scheduled. Saturday is a short morning clinic, not an open house.</p></details>
-<details><summary>Will my eyes be dilated?</summary><p>Often, yes. The doctor says so before the drops, and you may want a driver if your distance vision is your only pair of eyes for the highway.</p></details>
-<details><summary>Is the new patient form a PDF?</summary><p>No. The questions are on a web page you can fill out on your phone before the visit. <a href="health-history.html#new-patient-form">New patient form</a></p></details>
+<h3 class="visit__hours">Office hours</h3>{hours_table()}
 </div>
-</div></section>
-<section class="blk alt"><div class="wrap">
-<h2 id="blog">Blog</h2>
-<ul class="posts">
-<li><a href="exam-check.html#what-we-check-in-a-comprehensive-eye-exam">What we check in a comprehensive eye exam</a><span>12 Oct 2026</span></li>
-<li><a href="stale-prescription.html#when-a-glasses-prescription-goes-stale">When a glasses prescription goes stale</a><span>3 Jun 2026</span></li>
-<li><a href="comfortable-frames.html#frames-that-stay-comfortable">Frames that stay comfortable</a><span>18 Mar 2026</span></li>
-</ul>
-</div></section>
-<section class="blk alt"><div class="wrap split intro">
-<div><h2 id="visit">Visit</h2>
-<p>18 Lantern Street, Hollis Creek, IN 46000. Street parking is along Lantern Street. The door is at grade. <a href="contact.html#contact">Contact</a></p>
+<figure class="start-7 visit__photo photo">{picture("waiting", [400, 640, 960, 1200], 1200, 900, "A waiting room with black chairs and a wall-mounted TV.", sizes="(min-width:900px) 50vw, calc(100vw - 2rem)")}<figcaption>The waiting room.</figcaption></figure>
 </div>
-<figure class="photo">{shop}<figcaption>The office on Lantern Street.</figcaption></figure>
 </div></section>'''
 
 
-# The home page has two status blocks with the same id. That's invalid.
-# I'll only put the script target on the hero and a plain table on visit.
-# Fix index_body: second status_block should not duplicate id.
-# I'll change status_block to accept an argument.
+SERVICE_JUMPS = [
+    ("Eye exams", "eye-exams"),
+    ("Emergency care", "emergency-care"),
+    ("Glasses and contacts", "glasses-and-contacts"),
+    ("Eye conditions", "eye-conditions"),
+    ("Children's eye exams", "childrens-eye-exams"),
+    ("Myopia management", "myopia-management"),
+]
 
 
-def index_body_fixed() -> str:
-    html = index_body()
-    # Second occurrence should not repeat the id used by site.js.
-    first, second = html.split('id="open-status"', 1)
-    second = second.replace('id="open-status"', 'data-hours-copy="1"', 1)
-    return first + 'id="open-status"' + second
+def services_body(current: str) -> str:
+    chips = '<ul class="chips">' + "".join(f'<li><a href="#{a}">{t}</a></li>' for t, a in SERVICE_JUMPS) + "</ul>"
+    sz = "(min-width:900px) 480px, calc(100vw - 2rem)"
+    exam = picture("phoropter", [400, 640, 960, 1200], 1200, 900, "A phoropter, the instrument used to measure a glasses prescription.", priority=True, sizes=sz)
+    wall = picture("framewall", [400, 640, 960, 1200], 1200, 900, "Eyeglass frames in several colors on a display rail.", sizes=sz)
+    kids = picture("trays", [400, 640, 960, 1200], 1200, 900, "Eyeglass frames sorted in display trays.", sizes=sz)
+    lens = picture("contacts", [400, 640, 960, 1200], 1200, 900, "A soft contact lens resting on a fingertip.", sizes=sz)
+    return page_h(
+        current, "services", "Services",
+        "Exams, urgent eye problems, glasses, contacts, and children's vision care in one office.",
+        chips,
+    ) + f'''
+<section class="section"><div class="container">
+<div class="feature">
+<div class="feature__text"><h2 id="eye-exams">Eye exams</h2>
+<p>A comprehensive exam checks your prescription, how your eyes move and focus together, the pressure inside the eye, and the health of the front and back of the eye. Many conditions that threaten sight don't cause blur at first, so the exam is more than a glasses check.</p>
+<p>Plan on about 45 minutes. Bring the glasses and contacts you wear, and the names of any eye drops you use. Dilation is common. The office tells you before the drops go in, and your distance vision can stay blurry for a few hours.</p></div>
+<figure class="photo feature__side">{exam}</figure>
+</div>
+<div class="feature feature--flip">
+<div class="feature__text"><h2 id="emergency-care">Emergency care</h2>
+<p>Call {PHONE} the same day for an urgent eye problem. If the office is closed, the recording says where to go.</p>
+<p>Chemical burns and penetrating injuries go to the emergency room, not to a routine appointment. The <a href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a> page is for routine visits only.</p></div>
+<aside class="feature__side"><div class="side-card warn"><h3>Call the office the same day for</h3><ul>
+<li>A painful red eye</li>
+<li>A sudden shower of floaters or flashes</li>
+<li>A curtain or shadow across your vision</li>
+<li>Something still stuck in the eye</li>
+</ul></div></aside>
+</div>
+<div class="feature">
+<div class="feature__text"><h2 id="glasses-and-contacts">Glasses and contacts</h2>
+<p>The optical carries designer eyewear, specialty eyewear, and contact lenses. Our optician looks at how your current pair fits before recommending a new one: the bridge, where the lens sits, and whether a strong prescription will be thick at the edge.</p>
+<p>Contact lens fittings are separate from the glasses exam. New wearers are shown how to put lenses in, take them out, and how long to wear them. If your eyes get dry or red in your current lenses, you may be moved to a different lens instead of reordering the same box.</p>
+<p>See the optical in <a href="{href(current, "gallery", "gallery")}">Gallery</a>.</p></div>
+<figure class="photo feature__side">{wall}</figure>
+</div>
+<div class="feature">
+<div class="feature__text"><h2 id="eye-conditions">Eye conditions</h2>
+<p>Our optometrists diagnose and manage these conditions. Catching them early helps protect your vision.</p></div>
+<ul class="cond">
+<li><b>Glaucoma testing</b><span>Finds glaucoma risk early, before it costs vision.</span></li>
+<li><b>Cataracts</b><span>Care for blurry, glare-prone vision, with referral when surgery is the right step.</span></li>
+<li><b>Macular degeneration</b><span>Early diagnosis and monitoring to protect central vision.</span></li>
+<li><b>Dry eye treatment</b><span>Relief from dryness and irritation by treating the cause.</span></li>
+<li><b>Pink eye</b><span>Redness, itching, and irritation from infection, allergies, or irritants.</span></li>
+<li><b>Low vision</b><span>Tools and strategies that help you stay independent.</span></li>
+<li><b>Corneal refractive therapy</b><span>Overnight lenses that correct nearsightedness so you can go without glasses during the day.</span></li>
+</ul>
+</div>
+<div class="feature feature--flip">
+<div class="feature__text"><h2 id="childrens-eye-exams">Children's eye exams</h2>
+<p>Children can be examined even before they know the alphabet. The exam looks for a prescription that could get in the way at school, an eye that turns, and whether the two eyes work together.</p>
+<p>The first exam is recommended before first grade, or sooner if a pediatrician or parent notices an eye turning, a droopy lid, or a lot of squinting.</p></div>
+<figure class="photo feature__side">{kids}</figure>
+</div>
+<div class="feature">
+<div class="feature__text"><h2 id="myopia-management">Myopia management</h2>
+<p>If a child's nearsightedness gets stronger every year, the doctor can talk through options that aim to slow it down, including special contact lenses and low-dose eye drops. Regular glasses only correct today's blur. They don't slow the change.</p>
+<p>The right choice depends on the child's age, prescription, and whether they can keep up with the daily routine.</p></div>
+<figure class="photo feature__side">{lens}</figure>
+</div>
+</div></section>'''
+
+
+CREDITS = json.loads((ROOT / "img" / "credits.json").read_text(encoding="utf-8"))
 
 
 def gallery_body(current: str) -> str:
-    cards = []
-    for kind, color, name, blurb in FRAMES:
-        cards.append(
-            f'<article class="frame" data-kind="{kind}">{glasses(color)}<p><b>{name}</b><br>{blurb}</p></article>'
-        )
-    photo = picture(
-        "frames",
-        [640, 960],
-        960,
-        720,
-        "Three unbranded pairs of glasses on a wood table.",
+    pics = [
+        ("hero", [640, 960, 1280, 1600], 1600, 900, "Rows of eyeglass frames on a lit display wall.", "The frame wall.", True),
+        ("framewall", [400, 640, 960, 1200], 1200, 900, "Eyeglass frames in several colors on a display rail.", "Frames on the display rail.", False),
+        ("trays", [400, 640, 960, 1200], 1200, 900, "Eyeglass frames sorted in display trays.", "Trays of frames to try on.", False),
+        ("examroom", [400, 640, 960, 1200], 1200, 900, "An exam room with a slit lamp and two chairs.", "An exam room.", False),
+        ("phoropter", [400, 640, 960, 1200], 1200, 900, "A phoropter mounted in an exam room.", "The phoropter used to measure a prescription.", False),
+        ("waiting", [400, 640, 960, 1200], 1200, 900, "A waiting room with black chairs and a wall-mounted TV.", "The waiting room.", False),
+        ("contacts", [400, 640, 960, 1200], 1200, 900, "A soft contact lens resting on a fingertip.", "Soft contact lenses.", False),
+    ]
+    figs = "".join(
+        f'<figure class="photo{" wide" if wide else ""}">{picture(n, w, iw, ih, a, priority=wide, sizes="(min-width:1300px) 1240px, (min-width:700px) calc(100vw - 3.5rem), calc(100vw - 2rem)" if wide else "(min-width:1300px) 604px, (min-width:700px) calc(50vw - 2.75rem), calc(100vw - 2rem)")}<figcaption>{c}</figcaption></figure>'
+        for n, w, iw, ih, a, c, wide in pics
     )
-    wall = picture(
-        "framewall",
-        [640, 960, 1280],
-        1280,
-        960,
-        "Unbranded eyeglasses on a lit sage wall.",
+    credits = "".join(
+        f'<li><b>{cap}</b><span><a href="{page}" rel="noopener noreferrer">{who}</a>, <a href="{lu}" rel="noopener noreferrer">{lic}</a>, cropped and resized</span></li>'
+        for cap, page, who, lic, lu in CREDITS
     )
-    waiting = picture(
-        "waiting",
-        [640, 960, 1280],
-        1280,
-        960,
-        "Empty waiting room with mustard and teal chairs.",
-    )
-    kids = picture(
-        "kids",
-        [640, 960, 1280],
-        1280,
-        960,
-        "Empty children's exam room.",
-    )
-    contacts = picture(
-        "contacts",
-        [640, 960, 1280],
-        1280,
-        960,
-        "Unmarked contact lens still life.",
-    )
-    return page_h(
-        current,
-        "gallery",
-        "Gallery",
-        "Frame styles in the optical right now, and a look around the office.",
-    ) + f'''<div class="wrap" data-section style="padding-bottom:48px">
-<div class="filters" role="group" aria-label="Frame types">
-<button type="button" data-filter="all" aria-pressed="true">All frames</button>
-<button type="button" data-filter="metal" aria-pressed="false">Metal</button>
-<button type="button" data-filter="acetate" aria-pressed="false">Acetate</button>
-<button type="button" data-filter="sun" aria-pressed="false">Sun</button>
-<button type="button" data-filter="kids" aria-pressed="false">Kids</button>
-</div>
-<div class="frames">{"".join(cards)}</div>
-<div class="photo-grid" style="margin-top:22px">
-<figure class="photo">{wall}<figcaption>The frame wall.</figcaption></figure>
-<figure class="photo">{photo}<figcaption>A few favorites this season.</figcaption></figure>
-<figure class="photo">{waiting}<figcaption>The waiting room.</figcaption></figure>
-<figure class="photo">{kids}<figcaption>The children's exam room.</figcaption></figure>
-<figure class="photo">{contacts}<figcaption>Contact lens care.</figcaption></figure>
-<figure class="photo">{picture("shop", [640, 1120], 1120, 630, "Brick storefront with a plain green awning.")}<figcaption>The office on Lantern Street.</figcaption></figure>
-</div>
-</div>'''
+    return page_h(current, "gallery", "Gallery", "") + f'''
+<section class="section"><div class="container">
+<div class="photo-grid">{figs}</div>
+</div></section>
+<section class="section section--panel"><div class="container">
+{split_head("Real photos, fictional practice", "photo-credits", "Photo credits", "These are real photos from Wikimedia Commons, used under their Creative Commons licenses. They were not taken at this practice, because the practice doesn't exist.")}
+<ul class="facts credits">{credits}</ul>
+</div></section>'''
+
+
+STAFF = [
+    ("Jules Park", "Optician", [
+        "Jules adjusts frames, measures pupillary distance for the frame you're buying, and orders lenses.",
+        "Bring the pair you wear every day. Jules will tell you if last year's glasses can be worn a little longer.",
+    ]),
+    ("Dana Ruiz", "Front desk", [
+        "Dana schedules and confirms visits and is usually the first person you see.",
+        "Dana checks vision and medical benefits before the visit and explains what each plan is likely to cover.",
+    ]),
+]
 
 
 def team_body(current: str) -> str:
+    staff = "".join(
+        f'<article>{portrait(name)}<h2>{name}</h2><p class="role">{role}</p>' + "".join(f"<p>{p}</p>" for p in paras) + "</article>"
+        for name, role, paras in STAFF
+    )
     return page_h(
-        current,
-        "our-team",
-        "Our team",
-        "Two optometrists and an optician, with evening and Saturday hours.",
-    ) + '''<div class="wrap" data-section style="padding-bottom:56px">
-<article class="person"><div class="mono" aria-hidden="true">ME</div><div>
-<h2>Mara Ellison, OD</h2><p class="role">Optometrist</p>
-<p>Finished optometry training in 2014 and has seen patients in Hollis Creek since 2016. Member of the American Optometric Association. Exams, glaucoma suspicion, and dry eye. Cataract and retinal surgery are referred.</p></div></article>
-<article class="person"><div class="mono" aria-hidden="true">CA</div><div>
-<h2>Chris Adelman, OD</h2><p class="role">Optometrist</p>
-<p>Tuesday and Thursday, including both evening clinics. Contact lens fittings and myopia management for children.</p></div></article>
-<article class="person"><div class="mono" aria-hidden="true">JP</div><div>
-<h2>Jules Park</h2><p class="role">Optician</p>
-<p>Adjusts frames, measures pupillary distance, and orders lenses. Will tell you when last year's pair can be worn a little longer.</p></div></article>
-</div>'''
+        current, "our-team", "Our team",
+        "Two optometrists, an optician, and the front desk.",
+    ) + f'''
+<section class="section"><div class="container">
+<article class="doc">{portrait("Mara Ellison")}<div class="prose">
+<h2>Dr. Mara Ellison, OD</h2><p class="role">Optometrist</p>
+<p>Dr. Ellison sees patients Monday through Saturday. Her focus is comprehensive exams, glaucoma care, and dry eye. Cataract and retinal surgery are referred to a specialist, and she follows up after.</p></div></article>
+<article class="doc">{portrait("Chris Adelman")}<div class="prose">
+<h2>Dr. Chris Adelman, OD</h2><p class="role">Optometrist</p>
+<p>Dr. Adelman works Tuesday and Thursday, including both evening clinics. He does contact lens fittings, including for first-time wearers, and myopia management for children.</p></div></article>
+<div class="staff">{staff}</div>
+</div></section>'''
 
 
 def insurance_body(current: str) -> str:
     return page_h(
-        current,
-        "insurance",
-        "Insurance",
-        "Plans we commonly see. The front desk checks your plan before the visit.",
-    ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
-<div class="prose">
-<p>Vision plans and medical insurance pay for different things. A vision plan often helps with the refraction and a frame allowance. Medical insurance is what usually applies when the visit is about disease, such as diabetes, glaucoma, or an injury. The person at the desk can say which one they expect to bill. That answer can change after the doctor sees you.</p>
-<ul>
-<li>VSP</li>
-<li>EyeMed</li>
-<li>Medicare, for medical eye care that Medicare covers</li>
-<li>Indiana Medicaid vision benefits, when the patient is enrolled</li>
-</ul>
-<p>If your plan is not on this list, call {PHONE} before you come. Out-of-network benefits are the plan's rules, not a promise from this page.</p>
-<h2 id="payment">Payment</h2>
-<p>Cards, HSA and FSA cards, and checks. The optical takes payment when the glasses are ordered. An exam copay, if there is one, is collected at the visit.</p>
+        current, "insurance", "Insurance",
+        "How vision plans and medical insurance work at this office.",
+    ) + f'''
+<section class="section"><div class="container grid12">
+<div class="span-7 prose">
+<p>Vision plans and medical insurance pay for different things. A vision plan often covers the glasses part of the exam and gives a frame allowance. Medical insurance usually applies when the visit is about a health problem, such as diabetes, glaucoma, or an injury.</p>
+<p>The front desk can tell you which one they expect to bill, though that can change after the doctor sees you. Coverage varies from plan to plan, so check your benefits with your insurance company. The office will help confirm your coverage before the visit. Call {PHONE} with questions.</p>
 </div>
-</div>'''
+<aside class="start-9"><div class="side-card"><h2 id="payment">Payment</h2>
+<p>Ask the front desk about payment options when you call. If your plan has an exam copay, it's collected at the visit.</p></div></aside>
+</div></section>'''
 
 
 def reviews_body(current: str) -> str:
-    quotes = [
-        ("Priya N.", "They told me which part of the visit was the vision plan and which part was medical insurance before I ordered contacts."),
-        ("Owen H.", "I was seen the same week for a red eye. They also said, plainly, when a red eye should go to the emergency department instead."),
-        ("Helen Cho", "The optician measured the glasses I walked in with before suggesting a different frame size."),
-        ("Marcus Hale", "Saturday morning was the only time I could bring my son. The visit started on time."),
-    ]
-    blocks = "\n".join(
-        f'<article class="review"><span class="sample">Sample</span><h2>{name}</h2><p>{text}</p></article>'
-        for name, text in quotes
-    )
+    cards = "".join(review_card(src, name, text, "h2") for src, name, text in REVIEWS)
     return page_h(
-        current,
-        "google-reviews",
-        "Google reviews",
-        "What patients say about exams, glasses, and urgent visits.",
-    ) + f'<div class="wrap" data-section style="padding-top:8px;padding-bottom:56px">{blocks}</div>'
+        current, "reviews", "Reviews",
+        "Sample reviews for a fictional practice.",
+    ) + f'''
+<section class="section"><div class="container">
+<div class="review-grid">{cards}</div>
+<p class="note-small">Sample reviews written for this demo. They are not from real patients. A live site would quote real reviews with permission.</p>
+</div></section>'''
 
 
 def blog_body(current: str) -> str:
+    cards = "".join(post_card(*p).replace("<h3", "<h2").replace("</h3>", "</h2>") for p in POSTS)
     return page_h(
-        current,
-        "blog",
-        "Blog",
-        "Short notes from the office. General education, not a diagnosis.",
-    ) + '''<div class="wrap" data-section style="padding-bottom:56px"><ul class="posts">
-<li><a href="exam-check.html#what-we-check-in-a-comprehensive-eye-exam">What we check in a comprehensive eye exam</a><span>12 Oct 2026 · About a 4 minute read</span></li>
-<li><a href="stale-prescription.html#when-a-glasses-prescription-goes-stale">When a glasses prescription goes stale</a><span>3 Jun 2026 · About a 3 minute read</span></li>
-<li><a href="comfortable-frames.html#frames-that-stay-comfortable">Frames that stay comfortable</a><span>18 Mar 2026 · About a 3 minute read</span></li>
-</ul></div>'''
+        current, "blog", "Blog",
+        "Short notes from the office. General information, not a diagnosis.",
+    ) + f'''
+<section class="section"><div class="container">
+<div class="card-grid three">{cards}</div>
+</div></section>'''
 
 
 def post(current, heading_id, heading, date, paragraphs, figure=""):
     body = "\n".join(f"<p>{p}</p>" for p in paragraphs)
-    return page_h(current, heading_id, heading, date) + f'<div class="wrap" data-section style="padding-bottom:56px"><div class="prose">{figure}{body}<p><a href="blog.html#blog">Blog</a></p></div></div>'
+    others = "".join(f'<li><a href="{pg}.html#{a}">{t}</a></li>' for pg, a, t, *_ in POSTS if pg != current)
+    for pg, _a, _t, _m, img, ws, w, h, alt in POSTS:
+        if pg == current and not figure:
+            figure = picture(img, ws, w, h, alt, sizes="(min-width:1000px) 760px, 100vw", eager=True)
+    fig = f'<figure class="article-fig">{figure}</figure>' if figure else ""
+    return page_h(current, heading_id, heading, "", f'<p class="post-date">{date}</p>') + f'''
+<section class="section"><div class="container grid12">
+<article class="span-8 prose">{fig}{body}</article>
+<aside class="start-9"><h2 class="kicker">More from the blog</h2><ul class="aside-list">{others}<li><a href="blog.html#blog">Blog</a></li></ul></aside>
+</div></section>'''
 
 
 def contact_body(current: str) -> str:
-    shop = picture(
-        "shop",
-        [640, 1120],
-        1120,
-        630,
-        "Brick storefront with a plain green awning.",
-    )
     return page_h(
-        current,
-        "contact",
-        "Contact",
-        "Call for urgent problems and for anything you would rather talk through.",
-    ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
-<div class="split intro">
-<div class="prose">
-<p>Phone <a href="tel:{TEL}">{PHONE}</a><br>Fax (463) 555-0149</p>
-<p>18 Lantern Street<br>Hollis Creek, IN 46000</p>
-{hours_table()}
-<p>Use the <a href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a> page for routine scheduling, and the phone for everything clinical.</p>
-</div>
-<div><h2 id="visit">Visit</h2>
-<figure class="photo">{shop}<figcaption>The office on Lantern Street.</figcaption></figure>
-<p>The door is at grade. Street parking is on Lantern Street.</p></div>
-</div></div>'''
+        current, "contact", "Contact",
+        "Call for anything urgent, or for anything you'd rather talk through.",
+    ) + f'''
+<section class="section"><div class="container grid12">
+<div class="span-5"><h2 id="phone-and-address">Phone and address</h2><ul class="facts">
+<li><b>Phone</b><a href="tel:{TEL}">{PHONE}</a></li>
+<li><b>Address</b><span>{ADDR}, {CITY}</span></li>
+<li><b>Fax</b><span>(463) 555-0149</span></li>
+<li><b>Routine visits</b><a href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a></li>
+</ul></div>
+<div class="start-7"><h2 id="visit">Visit</h2>{hours_table()}</div>
+</div></section>'''
+
 
 
 def appointment_body(current: str) -> str:
@@ -543,10 +564,10 @@ def appointment_body(current: str) -> str:
         "request-an-appointment",
         "Request an appointment",
         "Tell the desk what kind of routine visit you want and when works for you.",
-    ) + f'''<div class="wrap" data-section style="padding-top:12px;padding-bottom:56px"><div class="split intro">
-<div>
+    ) + f'''<section class="section"><div class="container grid12">
+<div class="span-7">
 <p class="demo-note" id="appt-note"><b>Nothing you type is sent or saved.</b> Please leave symptoms out of a scheduling request, and call {PHONE} if the problem is urgent.</p>
-<div id="appt-ui" style="margin-top:18px">
+<div id="appt-ui">
 <div class="fld"><label for="appt-name">Name</label><input id="appt-name" name="name" type="text" autocomplete="name"></div>
 <div class="fld"><label for="appt-phone">Phone</label><input id="appt-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="appt-err"></div>
 <fieldset class="fld"><legend>Visit type</legend>
@@ -555,20 +576,20 @@ def appointment_body(current: str) -> str:
 <label class="check"><input type="radio" name="visit" value="Glasses"> Glasses adjustment or new frames</label>
 </fieldset>
 <div class="cols-2">
-<div class="fld"><label for="appt-day">Day</label><select id="appt-day"><option>First open</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday morning</option></select></div>
-<div class="fld"><label for="appt-time">Time of day</label><select id="appt-time"><option>Any</option><option>Morning</option><option>Afternoon</option><option>Tue or Thu evening</option></select></div>
+<div class="fld"><label for="appt-day">Day</label><select id="appt-day"><option>First open</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div>
+<div class="fld"><label for="appt-time">Time of day</label><select id="appt-time"><option>Any</option><option>Morning</option><option>Afternoon</option><option>Evening, Tue or Thu</option><option>Saturday morning</option></select></div>
 </div>
-<button class="btn" type="button" id="appt-finish">Finish on this device</button>
+<button class="button" type="button" id="appt-finish">Finish on this device</button>
 <p class="err" id="appt-err" role="alert"></p>
 <div class="done" id="appt-done" hidden tabindex="-1"><h2>Nothing was sent</h2><p>The fields were cleared and no copy was kept. Call {PHONE} to book.</p>
 <p><a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a></p></div>
 </div>
 </div>
-<aside>
-<div class="er"><p style="margin:0"><strong>If this is an emergency, call <a href="tel:911">911</a>.</strong> Do not use this page for a chemical burn, a penetrating injury, or sudden vision loss.</p></div>
-<p style="margin-top:16px">Already been seen? The <a href="{href(current, "health-history", "new-patient-form")}">New patient form</a> is the history questionnaire.</p>
+<aside class="start-9">
+<div class="side-card warn"><p><strong>If this is an emergency, call <a href="tel:911">911</a>.</strong> Don't use this page for a chemical burn, a penetrating injury, or sudden vision loss.</p></div>
+<div class="side-card"><p>First visit? Fill out the <a href="{href(current, "health-history", "new-patient-form")}">New patient form</a> before you come in.</p></div>
 </aside>
-</div></div>'''
+</div></section>'''
 
 
 def history_body(current: str) -> str:
@@ -577,9 +598,9 @@ def history_body(current: str) -> str:
         "new-patient-form",
         "New patient form",
         "Answer the history questions before your first visit, so the exam can start on time.",
-    ) + f'''<div class="wrap" data-section style="padding-top:8px;padding-bottom:56px">
+    ) + f''' <section class="section"><div class="container">
 <div class="prose">
-<div class="demo-note"><b>Nothing you type is sent or saved.</b> The answers stay in your browser and are cleared when you finish.</div>
+<div class="demo-note"><b>Nothing you type is sent or saved.</b> The answers stay in your browser and are cleared when you finish. This preview form is not connected to the office. A live version would hand off to a secure patient portal run by a business associate under a signed agreement, with the practice's Notice of privacy practices (45 CFR 164.520).</div>
 <div id="history-ui">
 <h2>About you</h2>
 <div class="cols-2">
@@ -618,13 +639,13 @@ def history_body(current: str) -> str:
 <fieldset class="fld"><legend>Notice acknowledgment</legend>
 <label class="check"><input id="ack" type="checkbox" autocomplete="off"> I have read the Notice of privacy practices.</label>
 </fieldset>
-<button class="btn" type="button" id="history-finish">Finish on this device</button>
+<button class="button" type="button" id="history-finish">Finish on this device</button>
 <p class="err" id="history-err" role="alert"></p>
 <div class="done" id="history-done" hidden tabindex="-1"><h2>Nothing was sent</h2>
 <p>The fields were cleared and no copy was kept.</p></div>
 </div>
 </div>
-</div>'''
+</div></section>'''
 
 
 def privacy_body(current: str) -> str:
@@ -633,7 +654,7 @@ def privacy_body(current: str) -> str:
         "notice-of-privacy-practices",
         "Notice of privacy practices",
         "How Hollis Creek Eye Care may use and share health information about you, and your rights.",
-    ) + f'''<div class="wrap" data-section style="padding-bottom:64px">
+    ) + f''' <section class="section"><div class="container">
 <div class="prose">
 <p>Effective December 2, 2026.</p>
 <p class="npp-required">THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.</p>
@@ -658,9 +679,9 @@ def privacy_body(current: str) -> str:
 <h2>Complaints</h2>
 <p>You may complain to the privacy officer below, and to the U.S. Department of Health and Human Services, if you believe your privacy rights were violated. The office will not retaliate for a complaint. The public filing page is <a href="https://www.hhs.gov/hipaa/filing-a-complaint/index.html">How to file a health information privacy or security complaint</a>.</p>
 <h2>Contact</h2>
-<p>Privacy officer, Hollis Creek Eye Care, 18 Lantern Street, Hollis Creek, IN 46000, {PHONE}.</p>
+<p>Privacy officer, Hollis Creek Eye Care, {ADDR}, {CITY}, {PHONE}.</p>
 </div>
-</div>'''
+</div></section>'''
 
 
 def accessibility_body(current: str) -> str:
@@ -669,88 +690,95 @@ def accessibility_body(current: str) -> str:
         "accessibility",
         "Accessibility",
         "How the site is built to work for everyone, and who to call if something gets in the way.",
-    ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
-<div class="prose">
-<p>Pages use one main region, a skip link, visible focus, and labels on the fields. Text on the photo hero is white over a dark green scrim, checked at 4.5:1. The frame gallery filters with buttons, so choosing Metal does not load a new page. Motion is limited when the browser asks for less motion.</p>
-<p>Photographs have a stated width and height. Frame drawings are labeled in text under the picture, and the drawing itself is hidden from assistive technology so the name is not read twice.</p>
-<p>This page does not claim a finished WCAG audit, and it does not claim conformance at a level. If something blocks you, call {PHONE}.</p>
+    ) + f'''<section class="section"><div class="container"><div class="prose">
+<p>Every page has a skip link, one main region, visible focus outlines, and labels on every form field. White text on the photo at the top of the home page sits on a dark blue shade so it stays readable. Moving parts slow down or stop when your device asks for less motion.</p>
+<p>Photos have written descriptions.</p>
+<p>This site has not had a full WCAG audit, so it doesn't claim a conformance level. If something gets in your way, call {PHONE}.</p>
 <p><a href="{href(current, "contact", "contact")}">Contact</a></p>
-</div>
-</div>'''
+</div></div></section>'''
 
 
 def not_found() -> str:
     return layout(
         "missing",
         "Page not found | Hollis Creek Eye Care",
-        "This fictional eye-care demo has no page at that address.",
-        '''<div class="page-h"><div class="wrap"><h1 id="page-not-found">Page not found</h1>
-<p class="lede">That page could not be found.</p>
-<p><a href="index.html#hollis-creek-eye-care">Hollis Creek Eye Care</a></p></div></div>''',
+        "There is no page at that address.",
+        page_h("missing", "page-not-found", "Page not found", "That page could not be found.")
+        + '<section class="section"><div class="container"><p><a href="index.html#hollis-creek-eye-care">Hollis Creek Eye Care</a></p></div></section>',
     )
 
-
-PAGES = {
-    "index": (
-        "Hollis Creek Eye Care | Fictional optometry demo",
-        "Fictional Hollis Creek Eye Care demo: exams, glasses, contacts, a blog, sample reviews, and a patient history that is not submitted.",
-        None,
-    ),
-}
+def write_site_index(pages: dict) -> None:
+    """One entry per heading with an id: heading text, link, and the text under it.
+    The chat uses this to point people at the page that mentions a word."""
+    import html as H
+    entries = []
+    for name, page in pages.items():
+        fn = "index.html" if name == "index" else f"{name}.html"
+        m = re.search(r"<main[^>]*>(.*)</main>", page, re.S)
+        body = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", m.group(1), flags=re.S)
+        heads = list(re.finditer(r'<h([12])[^>]*\bid="([^"]+)"[^>]*>(.*?)</h\1>', body, re.S))
+        for i, h in enumerate(heads):
+            end = heads[i + 1].start() if i + 1 < len(heads) else len(body)
+            text = re.sub(r"<[^>]+>", " ", body[h.end():end])
+            alts = " ".join(re.findall(r'alt="([^"]+)"', body[h.end():end]))
+            text = H.unescape(re.sub(r"\s+", " ", text + " " + alts)).strip().lower()
+            entries.append({"h": H.unescape(re.sub(r"<[^>]+>", "", h.group(3))).strip(), "u": f"{fn}#{h.group(2)}", "t": text})
+    (ROOT / "site-index.json").write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
+    print("site-index.json", len(entries))
 
 
 def main() -> None:
     pages = {
         "index": layout(
             "index",
-            "Hollis Creek Eye Care | Fictional optometry demo",
-            "Fictional Hollis Creek Eye Care demo: exams, glasses, contacts, a blog, sample reviews, and a patient history that is not submitted.",
-            index_body_fixed(),
+            "Hollis Creek Eye Care | Eye exams, glasses, and contacts (demo)",
+            "A demo site for Hollis Creek Eye Care, a fictional optometry practice: eye exams, urgent eye care, glasses, and contacts.",
+            index_body(),
             extra_head='<meta property="og:title" content="Hollis Creek Eye Care">\n'
-            '<meta property="og:description" content="Fictional optometry demo. Exams, glasses, and a history form that is not submitted.">\n'
+            '<meta property="og:description" content="Demo site for a fictional optometry practice by Martial Web Studios.">\n'
             f'<meta property="og:image" content="{ORIGIN}/img/hero-960.webp">\n'
             '<meta property="og:type" content="website">\n',
         ),
         "services": layout(
             "services",
             "Services | Hollis Creek Eye Care",
-            "Eye exams, emergency eye care, glasses, contacts, and children's visits at a fictional Hollis Creek practice.",
+            "Eye exams, emergency eye care, glasses, contacts, pediatric exams, and more.",
             services_body("services"),
         ),
         "gallery": layout(
             "gallery",
             "Gallery | Hollis Creek Eye Care",
-            "Sample frames for a fictional optical. Drawings and one generated still life. No patient photos.",
+            "Real photos of an optical and exam rooms, with credits.",
             gallery_body("gallery"),
         ),
         "team": layout(
             "team",
             "Our team | Hollis Creek Eye Care",
-            "Fictional optometrists and an optician at Hollis Creek Eye Care.",
+            "The optometrists and optical team at Hollis Creek Eye Care.",
             team_body("team"),
         ),
         "insurance": layout(
             "insurance",
             "Insurance | Hollis Creek Eye Care",
-            "Sample vision and medical coverage notes for a fictional eye-care office.",
+            "Vision and medical insurance at Hollis Creek Eye Care.",
             insurance_body("insurance"),
         ),
         "reviews": layout(
             "reviews",
-            "Google reviews | Hollis Creek Eye Care",
-            "Fictional sample reviews for Hollis Creek Eye Care. Not from Google and not from real patients.",
+            "Reviews | Hollis Creek Eye Care",
+            "Sample reviews for a fictional practice. Not from real patients.",
             reviews_body("reviews"),
         ),
         "blog": layout(
             "blog",
             "Blog | Hollis Creek Eye Care",
-            "Short eye-care notes from a fictional Hollis Creek practice.",
+            "Eye-care notes from Hollis Creek Eye Care.",
             blog_body("blog"),
         ),
         "exam-check": layout(
             "exam-check",
             "What we check in a comprehensive eye exam | Hollis Creek Eye Care",
-            "What a comprehensive exam at the fictional Hollis Creek office is built to look at.",
+            "What a comprehensive eye exam checks.",
             post(
                 "exam-check",
                 "what-we-check-in-a-comprehensive-eye-exam",
@@ -768,7 +796,7 @@ def main() -> None:
         "stale-prescription": layout(
             "stale-prescription",
             "When a glasses prescription goes stale | Hollis Creek Eye Care",
-            "Signs a glasses prescription may be out of date, from a fictional eye-care office.",
+            "Signs a glasses prescription may be out of date.",
             post(
                 "stale-prescription",
                 "when-a-glasses-prescription-goes-stale",
@@ -785,7 +813,7 @@ def main() -> None:
         "comfortable-frames": layout(
             "comfortable-frames",
             "Frames that stay comfortable | Hollis Creek Eye Care",
-            "How the fictional Hollis Creek optical thinks about frame fit.",
+            "How we think about frame fit.",
             post(
                 "comfortable-frames",
                 "frames-that-stay-comfortable",
@@ -796,81 +824,56 @@ def main() -> None:
                     "Bring the old pair. The marks on the nose and the bend in the temple tell more than a style photo. Pupillary distance should be measured for the frame you are buying, not copied from a website order that assumed a different width.",
                     "Stronger prescriptions get thick at the edge in a large frame. A smaller eye size, a higher-index lens, or both, keeps the pair wearable. That conversation belongs before the deposit, not at the dispensing visit.",
                     "Kids' frames need to survive a backpack. A spring hinge helps. So does a fit that does not depend on the child pushing the glasses up all day. If they slide, the prescription is not where the doctor measured it.",
-                ],
-                figure=picture(
-                    "frames",
-                    [640, 960],
-                    960,
-                    720,
-                    "Unbranded glasses on a wood table, generated for this demo.",
-                ),
+                ]
             ),
         ),
         "contact": layout(
             "contact",
             "Contact | Hollis Creek Eye Care",
-            "Phone, hours, and location for fictional Hollis Creek Eye Care. No message form.",
+            "Phone, hours, and directions for Hollis Creek Eye Care.",
             contact_body("contact"),
         ),
         "appointment": layout(
             "appointment",
             "Request an appointment | Hollis Creek Eye Care",
-            "Request a routine visit at fictional Hollis Creek Eye Care. The page does not send what you type.",
+            "Request a routine visit at Hollis Creek Eye Care.",
             appointment_body("appointment"),
         ),
         "health-history": layout(
             "health-history",
             "New patient form | Hollis Creek Eye Care",
-            "Digital new-patient history for a fictional eye-care office. Answers are not submitted or stored.",
+            "New-patient history questions for Hollis Creek Eye Care.",
             history_body("health-history"),
         ),
         "privacy": layout(
             "privacy",
             "Notice of privacy practices | Hollis Creek Eye Care",
-            "Sample Notice of Privacy Practices for a fictional optometry practice. Not a notice you can rely on for real care.",
+            "Notice of privacy practices for Hollis Creek Eye Care.",
             privacy_body("privacy"),
+        ),
+        "faq": layout(
+            "faq",
+            "FAQ | Hollis Creek Eye Care",
+            "Answers to common questions about eye exams, walk-ins, dilation, insurance, and contact lenses at Hollis Creek Eye Care.",
+            faq_body("faq"),
         ),
         "accessibility": layout(
             "accessibility",
             "Accessibility | Hollis Creek Eye Care",
-            "Accessibility notes for the fictional Hollis Creek Eye Care demo.",
+            "Accessibility notes for Hollis Creek Eye Care website.",
             accessibility_body("accessibility"),
         ),
     }
-    # Home has a heading "Request an appointment" but the id is on the section.
-    # The link label must land on a heading with that exact text. Move the id.
-    pages["index"] = pages["index"].replace(
-        '<section class="blk" id="request-an-appointment"><div class="wrap split intro">\n<div><h2>Request an appointment</h2>',
-        '<section class="blk"><div class="wrap split intro">\n<div><h2 id="request-an-appointment">Request an appointment</h2>',
-    )
-    # Home also links #request-an-appointment from the hero button. Good once id is on the h2.
-    # But hero button uses #request-an-appointment and the heading text matches. Good.
-    # Duplicate status: index_body_fixed handles it.
-    # Visit on the home page: footer "Visit" uses href to contact#visit when current is index,
-    # because footer() always points Visit at contact. Home also has h2 Visit.
-    # The in-page "Visit" link in the hours card uses #visit and matches the home h2. Good.
-    # Footer Visit from home goes to contact.html#visit. Also good.
-
     for name, html in pages.items():
         filename = "index.html" if name == "index" else f"{name}.html"
         (ROOT / filename).write_text(html, encoding="utf-8")
         print(filename, len(html))
     (ROOT / "404.html").write_text(not_found(), encoding="utf-8")
-    urls = [ORIGIN + "/"] + [f"{ORIGIN}/{name}.html" for name in pages if name != "index"]
-    body = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
-    (ROOT / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"{body}\n</urlset>\n",
-        encoding="utf-8",
-    )
-    (ROOT / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\n\nSitemap: "
-        + ORIGIN
-        + "/sitemap.xml\n",
-        encoding="utf-8",
-    )
+    (ROOT / "sitemap.xml").unlink(missing_ok=True)
+    (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    (ROOT / "_headers").write_text("/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n  Referrer-Policy: no-referrer\n", encoding="utf-8")
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
+    write_site_index(pages)
 
 
 if __name__ == "__main__":

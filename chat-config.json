@@ -1,114 +1,364 @@
 {
-  "business": "Hollis Creek Eye Care",
-  "greeting": "Hi! I can help with office hours, booking a routine visit, insurance, glasses, and directions. I can't give medical advice or take health details. If this is an eye emergency, call 911.",
-  "notice": "Eye emergency? Call 911. Please don't share symptoms or health details here. This is a demo, and nothing you type is sent.",
-  "phoneOnly": true,
-  "fallback": "I'm not sure about that one. This is a demo, so nothing is sent. You can call (463) 555-0148, or use the request page, which also does not submit what you type.",
-  "leadAsk": "On a live site the front desk could call back. This is a demo, so a name and number typed here are not sent. Please don't include health details. For anything urgent, call (463) 555-0148. For an emergency, call 911.",
-  "leadThanks": "Thanks{name}! This is a demo, so nothing was sent. On a live site, the front desk would call back during office hours. If this is an emergency, call 911.",
-  "noItem": "I don't see \"{thing}\" listed on this site, so I can't answer that. Call (463) 555-0148, or see the pages on this demo. If this is an emergency, call 911.",
-  "contactTitle": "Request a callback",
-  "contactIntro": "This is a demo. A name and number typed here are not stored, emailed, or sent anywhere. For emergencies, call 911.",
-  "noteLabel": "Best time to call",
-  "noteHint": "Please don't include symptoms or other health details. Nothing on this demo is sent.",
-  "consent": "By sending, you would agree that Hollis Creek Eye Care may call you back. Don't include health information here. This demo does not send the message.",
-  "contactThanks": "Thanks{name}! This is a demo, so nothing was sent. On a live site, the front desk would call you back during office hours. If this is an emergency, call 911.",
-  "stop": ["visit", "visits", "appointment", "appointments", "office", "see", "seen", "exam", "exams"],
-  "noItemGeneric": "I don't see that on this site. Call (463) 555-0148 and the front desk can answer it. If this is an emergency, call 911.",
-  "answers": [
-    {
-      "priority": true,
-      "k": ["emergency", "911", "sudden vision", "vision loss", "can't see", "cant see", "chemical", "bleach", "penetrating", "stuck in my eye", "something in my eye", "flash burn", "welding", "cut my eye", "eye injury", "blood in my eye", "curtain", "flashes and floaters", "hit in the eye"],
-      "a": "If this is an eye emergency, call 911 or go to the nearest emergency room now. That includes sudden vision loss, a chemical in the eye, or a penetrating injury. Please don't wait for a reply here."
-    },
-    {
-      "priority": true,
-      "k": ["symptom", "red eye", "pink eye", "hurts", "pain", "itchy", "itchy eye", "discharge", "blurry", "headache", "should i", "is it normal", "diagnos", "infection", "stye", "dry eye", "medical advice", "what drops", "dose", "dosage", "which drop"],
-      "a": "I can't give medical advice or talk about symptoms or drops in this chat. Please call (463) 555-0148 to speak with the office. If this is an emergency, call 911."
-    },
-    {
-      "k": ["hour", "open", "close", "saturday", "sunday", "evening", "weekend", "when"],
-      "a": "Office hours are Monday and Wednesday 8:30 AM to 5:30 PM, Tuesday and Thursday 8:30 AM to 7:00 PM, Friday 8:30 AM to 3:00 PM, and Saturday 8:30 AM to noon. Closed Sunday.",
-      "n": {
-        "q": "Want to request a routine appointment?",
-        "y": "You can use [Request an appointment](appointment.html#request-an-appointment) or call (463) 555-0148. On this demo the request page does not send what you type."
-      }
-    },
-    {
-      "k": ["walk in", "walk-in", "same day", "same-day", "today", "urgent"],
-      "a": "Urgent problems start with a phone call so the office can hold time. Routine exams are scheduled. Saturday is a short morning clinic, not an open house. Call (463) 555-0148. For an emergency, call 911."
-    },
-    {
-      "k": ["appointment", "book", "schedule", "reschedule", "request"],
-      "a": "Routine requests go on [Request an appointment](appointment.html#request-an-appointment) or by calling (463) 555-0148. On this demo that page does not send what you type. For a same-day problem, call. For an emergency, call 911."
-    },
-    {
-      "k": ["new patient", "first visit", "paperwork", "history form", "health history"],
-      "a": "New patient questions are on the [New patient form](health-history.html#new-patient-form). On this demo they stay in your browser and are cleared when you finish. Nothing is sent or stored."
-    },
-    {
-      "k": ["insurance", "vsp", "eyemed", "medicare", "medicaid", "vision plan"],
-      "a": "The sample list includes VSP, EyeMed, Medicare for medical eye care that Medicare covers, and Indiana Medicaid vision benefits when the patient is enrolled. Vision plans and medical insurance pay for different things. See [Insurance](insurance.html#insurance). If a plan is not listed, call (463) 555-0148 before you come."
-    },
-    {
-      "k": ["where", "address", "location", "direction", "park", "parking"],
-      "a": "The fictional office is at 18 Lantern Street, Hollis Creek, IN 46000. Street parking is along Lantern Street, and the door is at grade. See [Visit](contact.html#visit)."
-    },
-    {
-      "k": ["child", "kid", "kids", "children", "pediatric", "school", "myopia"],
-      "a": "Children's eye exams are part of the practice, including visits before a child knows the alphabet. See [Children's eye exams](services.html#childrens-eye-exams) and [Myopia management](services.html#myopia-management)."
-    },
-    {
-      "k": ["glasses", "frames", "eyewear", "optical"],
-      "a": "There is a short frame wall. Drawings and generated photos are on the [Gallery](gallery.html#gallery). See also [Glasses and contacts](services.html#glasses-and-contacts)."
-    },
-    {
-      "k": ["contact lens", "contacts", "contact lenses"],
-      "a": "Contact lens fittings are part of the optical. See [Glasses and contacts](services.html#glasses-and-contacts). This chat can't advise on a lens brand or a wearing schedule."
-    },
-    {
-      "k": ["dilat", "drops for the exam"],
-      "a": "Dilation is often part of a comprehensive exam. The doctor says so before the drops. See the [FAQ](./#faq)."
-    },
-    {
-      "k": ["team", "doctor", "optometrist", "optician", "who"],
-      "a": "The fictional team is two optometrists, Mara Ellison, OD and Chris Adelman, OD, and an optician, Jules Park. Portraits are initials, not photos of real people. See [Our team](team.html#our-team)."
-    },
-    {
-      "k": ["phone", "call", "fax", "contact"],
-      "a": "Call (463) 555-0148. Fax is (463) 555-0149. See [Contact](contact.html#contact)."
-    },
-    {
-      "k": ["price", "prices", "cost", "how much"],
-      "a": "This demo does not list prices. Call (463) 555-0148 and the desk can talk through the visit. See [Insurance](insurance.html#insurance) for how vision and medical coverage can differ."
-    },
-    {
-      "k": ["text", "sms", "message me"],
-      "a": "This practice has no text program. Call (463) 555-0148."
-    },
-    {
-      "k": ["instagram", "social"],
-      "a": "The Instagram link on this demo is a sample address, not a real account. It is marked Sample in the footer."
-    },
-    {
-      "k": ["hi", "hello", "hey"],
-      "a": "Hi! I can help with hours, a routine appointment, insurance, glasses, or directions. I can't give medical advice. If this is an emergency, call 911."
-    },
-    {
-      "k": ["privacy", "hipaa", "notice"],
-      "a": "There is a sample [Notice of privacy practices](privacy.html#notice-of-privacy-practices) on this demo. It is not a notice in effect for a real office. The public pages do not collect health information."
-    }
-  ],
-  "items": [
-    {
-      "k": ["eye exam", "comprehensive exam", "eye exams", "checkup", "check-up"],
-      "a": "Comprehensive exams check prescription and eye health. See [Eye exams](services.html#eye-exams) and the note on [what we check in a comprehensive eye exam](exam-check.html#what-we-check-in-a-comprehensive-eye-exam).",
-      "noPrice": "This demo does not list prices. Call (463) 555-0148 and the desk can talk through the visit."
-    },
-    {
-      "k": ["glasses", "frames", "eyeglasses"],
-      "a": "A short frame wall is on the [Gallery](gallery.html#gallery). See [Glasses and contacts](services.html#glasses-and-contacts).",
-      "noPrice": "This demo does not list frame or lens prices. Call (463) 555-0148."
-    }
-  ]
+ "business": "Hollis Creek Eye Care",
+ "closed": true,
+ "tel": "+14635550148",
+ "sub": "Quick answers about this demo office. Nothing you type is sent.",
+ "talkLabel": "Call (463) 555-0148",
+ "greeting": "Hi! I can help with office hours, appointments, insurance, glasses and contacts, services, and directions. I can't give medical advice. If this is an eye emergency, call 911.",
+ "notice": "Eye emergency? Call 911. Please don't share symptoms or health details here. This chat gives set answers and nothing you type is sent.",
+ "fallback": "I don't have an answer for that one. The front desk can help at (463) 555-0148. Try asking about hours, appointments, insurance, glasses, contacts, services, or directions.",
+ "noItem": "I don't see \"{thing}\" listed for the office. Call (463) 555-0148 and the front desk can answer it.",
+ "noItemGeneric": "I don't have that one. Call (463) 555-0148 and the front desk can answer it.",
+ "leadAsk": "The quickest way to set that up is to call the office at (463) 555-0148. You can also use [Request an appointment](appointment.html#request-an-appointment).",
+ "noThanks": "No problem. Ask me anything else about the office.",
+ "stop": [
+  "visit",
+  "visits",
+  "appointment",
+  "appointments",
+  "office",
+  "see",
+  "seen",
+  "exam",
+  "exams"
+ ],
+ "answers": [
+  {
+   "k": [
+    "brand",
+    "brands",
+    "carry",
+    "ray-ban",
+    "rayban",
+    "designer"
+   ],
+   "a": "The optical carries frames for every budget, from basic to designer, plus sport and safety frames. This is a demo, so there is no real stock list. See [Gallery](gallery.html#gallery)."
+  },
+  {
+   "priority": true,
+   "k": [
+    "emergency",
+    "911",
+    "sudden vision",
+    "vision loss",
+    "can't see",
+    "cant see",
+    "chemical",
+    "bleach",
+    "penetrating",
+    "stuck in my eye",
+    "something in my eye",
+    "flash burn",
+    "welding",
+    "cut my eye",
+    "eye injury",
+    "blood in my eye",
+    "curtain",
+    "flashes and floaters",
+    "hit in the eye"
+   ],
+   "a": "If this is an eye emergency, call 911 or go to the nearest emergency room now. For other urgent eye problems, call the office at (463) 555-0148. Please don't wait for a reply here."
+  },
+  {
+   "priority": true,
+   "k": [
+    "symptom",
+    "red eye",
+    "pink eye",
+    "hurts",
+    "pain",
+    "itchy",
+    "itchy eye",
+    "discharge",
+    "blurry",
+    "headache",
+    "should i",
+    "is it normal",
+    "diagnos",
+    "infection",
+    "stye",
+    "dry eye",
+    "medical advice",
+    "what drops",
+    "dose",
+    "dosage",
+    "which drop"
+   ],
+   "a": "I can't give medical advice or talk about symptoms in this chat. Please call (463) 555-0148 so the office can help. If this is an emergency, call 911."
+  },
+  {
+   "k": [
+    "hour",
+    "open",
+    "close",
+    "saturday",
+    "sunday",
+    "evening",
+    "weekend",
+    "when"
+   ],
+   "a": "Office hours are Monday and Wednesday 8:30 AM to 5:30 PM, Tuesday and Thursday 8:30 AM to 7:00 PM, Friday 8:30 AM to 3:00 PM, and Saturday 8:30 AM to noon. Closed Sunday.",
+   "n": {
+    "q": "Want to request an appointment?",
+    "y": "Call (463) 555-0148 or use [Request an appointment](appointment.html#request-an-appointment)."
+   }
+  },
+  {
+   "k": [
+    "walk in",
+    "walk-in",
+    "same day",
+    "same-day",
+    "today",
+    "urgent"
+   ],
+   "a": "For anything urgent, call (463) 555-0148 first so the office can fit you in the same day. Routine exams are scheduled. For an emergency, call 911."
+  },
+  {
+   "k": [
+    "appointment",
+    "book",
+    "schedule",
+    "reschedule",
+    "request",
+    "new patient",
+    "new patients"
+   ],
+   "a": "The office is welcoming new patients. Call (463) 555-0148 to book, or use [Request an appointment](appointment.html#request-an-appointment)."
+  },
+  {
+   "k": [
+    "paperwork",
+    "history form",
+    "health history",
+    "first visit",
+    "new patient form",
+    "patient form",
+    "intake",
+    "fill out",
+    "fill in",
+    "my info",
+    "my information",
+    "my details",
+    "put in my",
+    "enter my",
+    "register",
+    "registration",
+    "sign up",
+    "form",
+    "forms"
+   ],
+   "a": "The [New patient form](health-history.html#new-patient-form) is where you put in your information before your first visit. You can fill it out on your phone. In this demo, nothing you type there is sent."
+  },
+  {
+   "k": [
+    "insurance",
+    "vsp",
+    "eyemed",
+    "medicare",
+    "medicaid",
+    "vision plan",
+    "covered",
+    "coverage"
+   ],
+   "a": "Many insurance plans cover eye exams, but coverage varies. The office will help verify your coverage and billing. Call (463) 555-0148 with your plan before the visit. See [Insurance](insurance.html#insurance)."
+  },
+  {
+   "k": [
+    "where",
+    "address",
+    "location",
+    "direction",
+    "directions",
+    "park",
+    "parking",
+    "hollis creek"
+   ],
+   "a": "The office is at 18 Lantern Street, Hollis Creek, IN 46000. This is a fictional practice, so there is no real map. See [Contact](contact.html#contact)."
+  },
+  {
+   "k": [
+    "child",
+    "kid",
+    "kids",
+    "children",
+    "pediatric",
+    "school",
+    "myopia"
+   ],
+   "a": "Pediatric eye exams and myopia management are both offered. See [Children's eye exams](services.html#childrens-eye-exams) and [Myopia management](services.html#myopia-management)."
+  },
+  {
+   "k": [
+    "glasses",
+    "frames",
+    "eyewear",
+    "optical",
+    "sunglasses",
+    "designer"
+   ],
+   "a": "The optical has frames for every budget, and Jules Park, the optician, helps you choose and fit a pair. See [Glasses and contacts](services.html#glasses-and-contacts)."
+  },
+  {
+   "k": [
+    "contact lens",
+    "contacts",
+    "contact lenses",
+    "daily",
+    "extended wear"
+   ],
+   "a": "The office fits daily, extended wear, and specialty contact lenses. See [Glasses and contacts](services.html#glasses-and-contacts)."
+  },
+  {
+   "k": [
+    "glaucoma",
+    "cataract",
+    "cataracts",
+    "macular",
+    "dry eye",
+    "low vision",
+    "pink eye",
+    "crt",
+    "corneal refractive",
+    "ortho-k",
+    "orthok",
+    "overnight lens"
+   ],
+   "a": "Our optometrists diagnose and manage glaucoma, cataracts, macular degeneration, dry eye, pink eye, and low vision, and offer corneal refractive therapy. See [Eye conditions](services.html#eye-conditions). For questions about your own eyes, call (463) 555-0148."
+  },
+  {
+   "k": [
+    "dilat",
+    "drops for the exam"
+   ],
+   "a": "Dilation is often part of a comprehensive exam, and the doctor says so before the drops. You may want a driver afterward."
+  },
+  {
+   "k": [
+    "team",
+    "doctor",
+    "optometrist",
+    "optician",
+    "who",
+    "ellison",
+    "staff"
+   ],
+   "a": "Dr. Mara Ellison and Dr. Chris Adelman are the optometrists. Jules Park is the optician, and Dana Ruiz runs the front desk. See [Our team](team.html#our-team)."
+  },
+  {
+   "k": [
+    "phone",
+    "call",
+    "contact",
+    "number"
+   ],
+   "a": "Call (463) 555-0148. See [Contact](contact.html#contact)."
+  },
+  {
+   "k": [
+    "price",
+    "prices",
+    "cost",
+    "how much"
+   ],
+   "a": "Prices depend on your plan and what you choose, so the front desk can talk it through at (463) 555-0148."
+  },
+  {
+   "k": [
+    "faq",
+    "faqs",
+    "common questions",
+    "questions"
+   ],
+   "a": "Answers to common questions are in the [FAQ](faq.html#faq): how often to get an exam, walk-ins, and dilation."
+  },
+  {
+   "k": [
+    "how often",
+    "every year",
+    "every two years"
+   ],
+   "a": "An eye exam every one to two years is common, depending on your age, health, and risk factors. The doctor will tell you what fits you."
+  },
+  {
+   "k": [
+    "instagram",
+    "facebook",
+    "social"
+   ],
+   "a": "This demo practice has no social accounts. A live site would link them here."
+  },
+  {
+   "k": [
+    "review",
+    "reviews",
+    "google"
+   ],
+   "a": "The [Reviews](reviews.html#reviews) page has sample reviews written for this demo. They are not from real patients."
+  },
+  {
+   "k": [
+    "hi",
+    "hello",
+    "hey"
+   ],
+   "a": "Hi! I can help with hours, appointments, insurance, glasses, contacts, services, or directions. If this is an emergency, call 911."
+  },
+  {
+   "k": [
+    "privacy",
+    "hipaa",
+    "notice"
+   ],
+   "a": "See the [Notice of privacy practices](privacy.html#notice-of-privacy-practices)."
+  },
+  {
+   "k": [
+    "thank",
+    "thanks"
+   ],
+   "a": "You're welcome! Call (463) 555-0148 anytime the office is open."
+  }
+ ],
+ "items": [
+  {
+   "k": [
+    "eye exam",
+    "comprehensive exam",
+    "eye exams",
+    "checkup",
+    "check-up"
+   ],
+   "a": "A comprehensive exam checks your prescription and your eye health, including screening for glaucoma, cataracts, and macular degeneration. See [Eye exams](services.html#eye-exams).",
+   "noPrice": "Exam cost depends on your insurance. Call (463) 555-0148 and the front desk can check your plan."
+  }
+ ],
+ "siteIndex": "site-index.json",
+ "foundOn": "Yep, \"{word}\" is on the site. Check [{label}]({href}).",
+ "quick": [
+  {
+   "label": "Hours",
+   "q": "hours"
+  },
+  {
+   "label": "Book a visit",
+   "q": "appointment"
+  },
+  {
+   "label": "New patient form",
+   "q": "new patient form"
+  },
+  {
+   "label": "Insurance",
+   "q": "insurance"
+  },
+  {
+   "label": "Contact",
+   "q": "phone"
+  },
+  {
+   "label": "FAQ",
+   "q": "faq"
+  }
+ ]
 }

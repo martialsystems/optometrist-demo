@@ -73,7 +73,14 @@
     if (bar) d.documentElement.style.setProperty(clearProp, (Math.round(bar) + 16) + 'px');
     else d.documentElement.style.removeProperty(clearProp);
     var top = topClearance();
-    d.documentElement.style.setProperty(topProp, Math.max(Math.round(top) + 8, demo && !top ? 48 : 0, 8) + 'px');
+    // A static preview strip at the top of the page: keep the panel below it only while it is on screen.
+    if (!top) {
+      var strip = d.querySelector('.demo-bar');
+      var sr = strip && strip.getBoundingClientRect();
+      if (sr && sr.bottom > 0 && sr.height) top = sr.bottom;
+      else if (!strip && demo) top = 40;
+    }
+    d.documentElement.style.setProperty(topProp, Math.max(Math.round(top) + 8, 8) + 'px');
   }
   function scheduleClear() {
     if (clearT) return;
@@ -82,6 +89,7 @@
   function watchClearance() {
     applyClearance();
     w.addEventListener('resize', scheduleClear);
+    w.addEventListener('scroll', function () { if (opened) scheduleClear(); }, { passive: true });
     if (w.visualViewport) {
       w.visualViewport.addEventListener('resize', scheduleClear);
       w.visualViewport.addEventListener('scroll', scheduleClear);
@@ -147,6 +155,8 @@
       : Promise.resolve({});
     return load.then(function (extra) {
       cfg = merge(extra || {});
+      if (cfg.siteIndex) fetch(cfg.siteIndex, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (j) { siteIdx = Array.isArray(j) ? j : []; }).catch(function () {});
       var a = cfg.accent, c = '.' + P;
       var s = d.createElement('style');
       s.id = P + '-css';
@@ -199,6 +209,10 @@
         c + '-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}',
         c + '-row .' + P + '-send{min-height:40px}',
         c + '-link{background:none;border:0;padding:6px 2px;min-height:32px;font:inherit;font-size:14px;color:#1b1b1b;text-decoration:underline;cursor:pointer}',
+        c + '-quick{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}',
+        c + '-qb{font:inherit;font-size:14px;font-weight:600;line-height:1.2;padding:7px 12px;min-height:36px;border:1px solid ' + a + ';border-radius:999px;background:#fff;color:' + a + ';cursor:pointer}',
+        c + '-qb:hover{background:' + a + ';color:#fff}',
+        c + '-qb:focus-visible{outline:3px solid #1b1b1b;outline-offset:2px}',
         c + '-talk{padding:2px 12px;border-top:1px solid #e2e2e2;text-align:right}',
         c + '-form{display:flex;gap:8px;padding:10px;border-top:1px solid #e2e2e2;margin:0}',
         c + '-form input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #767676;border-radius:10px;color:#1b1b1b;background:#fff}',
@@ -219,7 +233,7 @@
       panel.setAttribute('aria-labelledby', P + '-title');
       panel.innerHTML =
         '<div class="' + P + '-head"><div class="' + P + '-ht"><h2 id="' + P + '-title"></h2>' +
-        (demo ? '<p class="' + P + '-sub">Demo: sample replies, nothing is sent.</p>' : '') + '</div>' +
+        (cfg.sub ? '<p class="' + P + '-sub"></p>' : demo ? '<p class="' + P + '-sub">Demo: sample replies, nothing is sent.</p>' : '') + '</div>' +
         '<button type="button" class="' + P + '-x" aria-label="Close chat">&times;</button></div>' +
         (cfg.notice ? '<p class="' + P + '-note ' + P + '-notice"></p>' : '') +
         '<div class="' + P + '-body" role="region" aria-label="Conversation" tabindex="0">' +
@@ -239,12 +253,27 @@
       sendBtn = panel.querySelector('.' + P + '-send');
       talk = panel.querySelector('.' + P + '-talk');
       talk.firstChild.textContent = cfg.talkLabel || 'Talk to a person';
-      talk.firstChild.addEventListener('click', function () { showCard(true); });
+      if (cfg.sub) panel.querySelector('.' + P + '-sub').textContent = cfg.sub;
+      // Closed mode: no lead card; the button just dials the office.
+      talk.firstChild.addEventListener('click', function () { if (cfg.closed && cfg.tel) { w.location.href = 'tel:' + cfg.tel; return; } showCard(true); });
       panel.querySelector('.' + P + '-x').addEventListener('click', close);
       form.addEventListener('submit', onSubmit);
       d.body.appendChild(panel);
       applyClearance();
       add('bot', cfg.greeting || ('Hi! Ask me anything about ' + cfg.business + '.'));
+      if (cfg.quick && cfg.quick.length) {
+        var qd = d.createElement('div');
+        qd.className = P + '-quick';
+        qd.setAttribute('role', 'group');
+        qd.setAttribute('aria-label', 'Common questions');
+        cfg.quick.forEach(function (q) {
+          var b = d.createElement('button');
+          b.type = 'button'; b.className = P + '-qb'; b.textContent = q.label;
+          b.addEventListener('click', function () { if (busy) return; input.value = q.q || q.label; onSubmit({ preventDefault: function () {} }); });
+          qd.appendChild(b);
+        });
+        log.appendChild(qd);
+      }
     });
   }
 
@@ -313,7 +342,7 @@
       history.push({ role: 'assistant', content: r.text });
       add('bot', r.text);
       busy = false; sendBtn.disabled = false;
-      if (r.contact) { misses++; if (!lead.sent && (dismissedAt < 0 || misses - dismissedAt >= 2)) return showCard(false); }
+      if (r.contact && !cfg.closed) { misses++; if (!lead.sent && (dismissedAt < 0 || misses - dismissedAt >= 2)) return showCard(false); }
       input.focus();
     });
   }
@@ -432,7 +461,7 @@
     }
   }
   function cap(x) { return x.replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
-  function hasLead() { return !lead.sent && !!(lead.phone || (lead.email && !cfg.phoneOnly)) && !!(lead.name || history.some(function (h) { return h.role === 'user' && INTENT.test(h.content); })); }
+  function hasLead() { return !cfg.closed && !lead.sent && !!(lead.phone || (lead.email && !cfg.phoneOnly)) && !!(lead.name || history.some(function (h) { return h.role === 'user' && INTENT.test(h.content); })); }
 
 
   function liveReply() {
@@ -476,11 +505,84 @@
     if (words.some(function (wd) { return wd.length < 3 || STOP.indexOf(wd) !== -1 || (cfg.stop || []).indexOf(wd) !== -1 || known.some(function (k) { return k.indexOf(wd) !== -1 || wd.indexOf(k) === 0; }); })) return '';
     return t;
   }
+  // Typo tolerance: a word we don't know is swapped for the closest word the chat does know
+  // (one edit for short words, two for long ones), so "apointment" reads as "appointment".
+  var COMMON = ('where when what which who why how can could would should will put fill enter send give take make need want have find get see look help info information details form forms name address email phone number open close closed hours time times today tomorrow week monday tuesday wednesday thursday friday saturday sunday morning afternoon evening new old patient patients first visit next last long wait cost price pay card cash check glasses contacts lens lenses frame frames eye eyes exam exams doctor office please thanks thank hello there their they them then than this that with from your yours mine about after before into onto over under again also just only still even sure okay yes no not dont does doesnt isnt cant wont im ive id my me our out up down off on in at to of for by and or but if so do did done be been being am is are was were it its as an a the').split(' ');
+  var VOCAB = null;
+  function vocab() {
+    if (VOCAB) return VOCAB;
+    var v = {};
+    function add(str) { String(str).toLowerCase().split(/[^a-z0-9']+/).forEach(function (w) { if (w.length > 1) v[w] = 1; }); }
+    (cfg.answers || []).concat(cfg.items || []).forEach(function (qa) { (qa.k || []).forEach(add); });
+    STOP.concat(COMMON, cfg.stop || [], cfg.generic || []).forEach(add);
+    ['appointment', 'appointments', 'appt', 'book', 'booking', 'schedule', 'quote', 'estimate', 'consult'].forEach(add);
+    VOCAB = Object.keys(v);
+    return VOCAB;
+  }
+  function edits(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev2 = null, prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      var low = i;
+      for (j = 1; j <= b.length; j++) {
+        var c = a[i - 1] === b[j - 1] ? 0 : 1;
+        var d = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + c);
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1);
+        cur[j] = d;
+        if (d < low) low = d;
+      }
+      if (low > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  // A real word from the site ("lake") is never "corrected" into a chat keyword ("late").
+  var SITEWORDS = null;
+  function onSite(w) {
+    if (!siteIdx.length) return false;
+    if (!SITEWORDS) { SITEWORDS = {}; siteIdx.forEach(function (e) { (e.t + ' ' + e.h).toLowerCase().split(/[^a-z0-9]+/).forEach(function (x) { SITEWORDS[x] = 1; }); }); }
+    return !!SITEWORDS[w];
+  }
+  function fixTypos(low) {
+    var v = vocab();
+    return low.replace(/[a-z]+/g, function (w) {
+      if (w.length < 4 || v.indexOf(w) !== -1 || onSite(w)) return w;
+      var max = w.length >= 8 ? 2 : 1, best = w, bd = max + 1;
+      v.forEach(function (k) {
+        if (k.length < 3 || k[0] !== w[0] && max === 1) return;
+        var d = edits(w, k, max);
+        if (d < bd) { bd = d; best = k; }
+      });
+      return best;
+    });
+  }
+  // Site search: a word with no set answer is looked up in the page index (site-index.json)
+  // and the reply points to the section that has it.
+  var siteIdx = [];
+  function siteFind(words) {
+    if (!siteIdx.length || !words.length) return null;
+    var best = null, bs = 0, bw = '';
+    siteIdx.forEach(function (e) {
+      var t = ' ' + e.t + ' ', sc = 0, w1 = '';
+      words.forEach(function (w) {
+        var re = new RegExp('[^a-z0-9]' + w.replace(/[^a-z0-9]/g, '') + '(?:s|es)?[^a-z0-9]');
+        if (re.test(t)) { sc += 2; if (!w1) w1 = w; }
+        if (re.test(' ' + e.h.toLowerCase() + ' ')) sc += 3;
+      });
+      // The whole phrase together ("lake central") beats its words found apart.
+      if (words.length > 1 && t.indexOf(' ' + words.join(' ') + ' ') !== -1) { sc += 6; w1 = words.join(' '); }
+      if (sc > bs) { bs = sc; best = e; bw = w1; }
+    });
+    return best ? { e: best, w: bw } : null;
+  }
   var YES = /^\s*(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|sounds good|that works|let'?s do it|do it)\b[\s.!]*(?:please)?[\s.!]*$/;
   var NO = /^\s*(?:no|nope|nah|not now|no thanks|no thank you|maybe later|not right now|i'?m good|im good)\b[\s.!]*$/;
   var pending = null, lastQ = '';
   function demoReply(text) {
     var low = text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\u00e9/g, 'e');
+    low = fixTypos(low);
     // Pending next-step question (offered at the end of the last answer): a bare yes/no answers it.
     var asked = pending; pending = null;
     // n = { q: short follow-up question (optional), y: reply to "yes", c: "yes" opens the contact card }.
@@ -530,7 +632,11 @@
     var rest = low.replace(/[^a-z0-9' -]/g, ' ').split(/\s+/).filter(function (wd) {
       return wd.length > 2 && STOP.indexOf(wd) === -1 && (cfg.stop || []).indexOf(wd) === -1 && !known.some(function (k) { return k.indexOf(wd) !== -1 || wd.indexOf(k) === 0; });
     });
-    if (INTENT.test(text) && score < 2) return done(cfg.leadAsk || 'Happy to help with that. Leave your name and a phone number or email below.', true);
+    if (!specific && rest.length) {
+      var found = siteFind(rest.filter(function (w) { return COMMON.indexOf(w) === -1; }));
+      if (found) return done((cfg.foundOn || 'Yep, "{word}" is on the site. Check [{label}]({href}).').replace('{word}', found.w).replace('{label}', found.e.h).replace('{href}', found.e.u));
+    }
+    if (INTENT.test(low) && score < 2) return done(cfg.leadAsk || 'Happy to help with that. Leave your name and a phone number or email below.', true);
     if (ASK.test(low) && !specific && rest.length) {
       var thing = cleanThing(low, known);
       return done(thing ? (cfg.noItem || 'I don\'t see "{thing}" on this site. Leave your details below and the team can answer it.').replace('{thing}', thing)
