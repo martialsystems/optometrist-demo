@@ -63,6 +63,12 @@
     return u.origin === location.origin && norm(u.pathname) === norm(location.pathname) && u.search === location.search;
   }
 
+  function nearTop(el) {
+    if (el.tagName !== "H1" && !el.querySelector("h1")) return false;
+    var docTop = window.scrollY + el.getBoundingClientRect().top;
+    return docTop + el.getBoundingClientRect().height <= window.innerHeight * 0.5;
+  }
+
   function jumpTo(hash) {
     syncHeaderH();
     var id = decodeURIComponent((hash || "").replace(/^#/, ""));
@@ -87,7 +93,11 @@
       }
       var margin = parseFloat(getComputedStyle(el).scrollMarginTop);
       if (!isFinite(margin)) margin = 0;
-      var y = window.scrollY + el.getBoundingClientRect().top - pad - margin;
+      var docTop = window.scrollY + el.getBoundingClientRect().top;
+      var y = docTop - pad - margin;
+      // A heading near the top of the page (the page title) lands with the
+      // page fully scrolled up, so the bars above the nav stay in view.
+      if (nearTop(el)) y = 0;
       window.scrollTo(0, Math.max(0, Math.round(y)));
     } else if (hash) {
       location.hash = hash;
@@ -159,6 +169,7 @@
   function hashIsOff() {
     var el = hashTargetEl();
     if (!el) return false;
+    if (nearTop(el)) return window.scrollY > 2;
     var head = headerEl();
     var bottom = head ? head.getBoundingClientRect().bottom : 0;
     var top = el.getBoundingClientRect().top;
