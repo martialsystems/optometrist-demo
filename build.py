@@ -65,7 +65,7 @@ def status_badge(el_id: str = "open-status") -> str:
     return (
         f'<p class="status" id="{el_id}" data-tz="America/Chicago" '
         'data-hours="0:closed,1:0830-1730,2:0830-1900,3:0830-1730,4:0830-1900,5:0830-1500,6:0830-1200">'
-        '<span class="dot" aria-hidden="true"></span><b>Office hours are in Visit</b></p>'
+        '<span class="dot" aria-hidden="true"></span><b>Open Monday to Saturday, closed Sundays</b></p>'
     )
 
 
