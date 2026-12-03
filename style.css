@@ -399,3 +399,12 @@ fieldset{border:0;margin:0 0 var(--space-4);padding:0;min-width:0}
 .foot-brand .brand__mark{height:44px}.foot-name{font-weight:700;font-size:1.15rem}
 .credits li span{overflow-wrap:anywhere}
 @media(min-width:800px){.credits{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--grid-gap)}}
+/* Page heading photo: diagonal cut, blurred where it meets the text, sharp at the far edge. Decorative only. */
+.page-head--art{position:relative;overflow:hidden;isolation:isolate}
+.page-head--art .container{position:relative;z-index:1}
+.page-head__art{position:absolute;inset:0 0 0 auto;width:min(52%,720px);z-index:0;clip-path:polygon(22% 0,100% 0,100% 100%,0 100%);pointer-events:none}
+.page-head__art img{width:100%;height:100%;object-fit:cover;display:block}
+.page-head__art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--panel) 0%,rgba(245,243,238,.55) 35%,rgba(245,243,238,0) 75%);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 30%,transparent 72%);mask-image:linear-gradient(90deg,#000 0%,#000 30%,transparent 72%)}
+@media(max-width:699px){.page-head__art{width:46%;clip-path:polygon(34% 0,100% 0,100% 100%,0 100%);opacity:.9}.page-head__art::after{background:linear-gradient(90deg,var(--panel) 0%,rgba(245,243,238,.7) 45%,rgba(245,243,238,.1) 90%)}}
+@media(prefers-reduced-transparency:reduce){.page-head__art::after{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(min-width:700px){.page-head--art .split-head__title{max-width:56%}}

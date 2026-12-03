@@ -231,9 +231,21 @@ def layout(current: str, title: str, description: str, body: str, extra_head: st
 '''
 
 
+# Photo behind the right side of each page heading, cut on a diagonal and softly blurred. Decorative only.
+PAGE_ART = {
+    "services": "phoropter", "our-team": "waiting", "insurance": "examroom", "faq": "examroom",
+    "reviews": "waiting", "blog": "woodframes", "gallery": "trays", "contact": "waiting",
+    "new-patient-form": "examroom", "request-an-appointment": "examroom", "accessibility": "hero",
+    "privacy": "hero", "notice-of-privacy-practices": "hero", "page-not-found": "hero",
+    "what-we-check-in-a-comprehensive-eye-exam": "phoropter", "when-a-glasses-prescription-goes-stale": "framewall",
+}
+
+
 def page_h(current: str, heading_id: str, heading: str, lede: str, extra: str = "") -> str:
     crumb = f'<a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a>'
-    return f'<section class="page-head"><div class="container">{split_head(crumb, heading_id, heading, "", "h1")}{extra}</div></section>'
+    art_name = PAGE_ART.get(heading_id, "framewall")
+    art = f'<div class="page-head__art" aria-hidden="true"><img src="img/{art_name}-960.webp" alt="" width="960" height="720" loading="eager" decoding="async"></div>'
+    return f'<section class="page-head page-head--art">{art}<div class="container">{split_head(crumb, heading_id, heading, "", "h1")}{extra}</div></section>'
 
 
 def portrait(name: str) -> str:
