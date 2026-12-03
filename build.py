@@ -204,7 +204,7 @@ def services_body(current: str) -> str:
         current,
         "services",
         "Services",
-        "Exams, urgent eye problems, glasses, and contacts. This fictional office does not take walk-in surgery and does not sell its patient list.",
+        "Exams, urgent eye problems, glasses, contacts, and children's vision care under one roof.",
     ) + f'''
 <div class="wrap" data-section style="padding-bottom:48px">
 <section class="blk" style="padding-top:12px">
@@ -221,7 +221,7 @@ def services_body(current: str) -> str:
 <h2 id="glasses-and-contacts">Glasses and contacts</h2>
 <div class="prose"><p>The optical has a short wall of frames, not a warehouse. Jules Park, the optician, measures the current pair before recommending a new one: bridge fit, where the lens sits, and whether the prescription will be thick at the edge.</p>
 <p>Contact lens fittings are separate from the glasses exam. A new wearer leaves with teaching on insertion, removal, and how long a lens may stay in. An old wearer whose eyes are dry or red may be asked to change the lens type rather than reorder the same box.</p>
-<p>See the <a href="{href(current, "gallery", "gallery")}">Gallery</a> for the sample frames drawn for this demo.</p></div>
+<p>Browse current frame styles in the <a href="{href(current, "gallery", "gallery")}">Gallery</a>.</p></div>
 </section>
 <section class="blk">
 <h2 id="eye-conditions">Eye conditions</h2>
@@ -244,7 +244,7 @@ def index_body() -> str:
         [640, 960, 1280],
         1280,
         720,
-        "Empty exam room with a phoropter and slit lamp. Generated for this fictional office. No people.",
+        "Empty exam room with a phoropter and slit lamp.",
         priority=True,
         sizes="100vw",
         eager=True,
@@ -254,7 +254,7 @@ def index_body() -> str:
         [640, 960],
         960,
         720,
-        "Three unbranded pairs of glasses on a wood table. Generated for this demo. No people and no logos.",
+        "Three unbranded pairs of glasses on a wood table.",
         eager=True,
     )
     shop = picture(
@@ -262,22 +262,23 @@ def index_body() -> str:
         [640, 1120],
         1120,
         630,
-        "Brick storefront with a plain green awning and glasses in the window. Generated for this demo. No readable sign and no people.",
+        "Brick storefront with a plain green awning and glasses in the window.",
         eager=True,
     )
-    waiting = picture("waiting", [640, 960, 1280], 1280, 960, "Empty waiting room with mustard and teal chairs and a terracotta wall. Generated for this fictional office. No people.", eager=True)
-    framewall = picture("framewall", [640, 960, 1280], 1280, 960, "Unbranded eyeglasses on a lit sage wall, plus three pairs on a wood table. Generated for this demo. No people and no logos.", eager=True)
-    kids = picture("kids", [640, 960, 1280], 1280, 960, "Empty children\'s exam room with coral and blue walls, a teal chair, and a basket of blocks. Generated for this demo. No people.", eager=True)
-    contacts = picture("contacts", [640, 960, 1280], 1280, 960, "Unmarked contact lens cases, a small mirror, and a blank bottle on a white counter. Generated for this demo. No people and no brand names.", eager=True)
+    waiting = picture("waiting", [640, 960, 1280], 1280, 960, "Empty waiting room with mustard and teal chairs and a terracotta wall.", eager=True)
+    framewall = picture("framewall", [640, 960, 1280], 1280, 960, "Unbranded eyeglasses on a lit sage wall, plus three pairs on a wood table.", eager=True)
+    kids = picture("kids", [640, 960, 1280], 1280, 960, "Empty children\'s exam room with coral and blue walls, a teal chair, and a basket of blocks.", eager=True)
+    contacts = picture("contacts", [640, 960, 1280], 1280, 960, "Unmarked contact lens cases, a small mirror, and a blank bottle on a white counter.", eager=True)
+    home_frames = "".join(f'<article class="frame" data-kind="{k}">{glasses(c)}<p><b>{n}</b><br>{b}</p></article>' for k, c, n, b in FRAMES[:4])
     return f'''<section class="hero" data-hero>
 <div class="hero__media">{hero}</div>
 <div class="wrap split hero-grid">
 <div>
-<p class="eyebrow">Fictional practice · Hollis Creek, Indiana</p>
+<p class="eyebrow">Family eye care · Hollis Creek, Indiana</p>
 <h1 id="hollis-creek-eye-care">Hollis Creek Eye Care</h1>
-<p class="lede">Eye exams, glasses, and contacts a few minutes from Lantern Street. Call, or ask for a routine visit. This is a concept site, not a real clinic.</p>
+<p class="lede">Eye exams, glasses, and contacts a few minutes from Lantern Street. Call, or ask for a routine visit online.</p>
 <div class="acts">
-<a class="btn" href="#request-an-appointment">Request an appointment</a>
+<a class="btn" href="appointment.html#request-an-appointment">Request an appointment</a>
 <a class="btn ghost" href="tel:{TEL}">Call {PHONE}</a>
 </div>
 </div>
@@ -297,32 +298,30 @@ def index_body() -> str:
 <div class="split intro"><h2 id="services">Services</h2>
 <p class="prose">Most weeks are routine exams and eyewear. Urgent problems are seen by phone first, so the schedule can actually fit them. <a href="services.html#eye-conditions">Eye conditions</a> and <a href="services.html#myopia-management">Myopia management</a> are part of the same practice.</p></div>
 <div class="svc-cards">
-<article><div class="pic">{waiting}</div><div class="body"><h3><a href="services.html#eye-exams">Eye exams</a></h3><p>Prescription and eye health, in a room with no one else in the photo. The picture is the waiting room generated for this demo.</p></div></article>
+<article><div class="pic">{waiting}</div><div class="body"><h3><a href="services.html#eye-exams">Eye exams</a></h3><p>A full check of your prescription and eye health, usually in about 45 minutes.</p></div></article>
 <article class="tone"><div class="body"><h3><a href="services.html#emergency-care">Emergency care</a></h3><p>Sudden vision loss, a chemical in the eye, or a penetrating injury: call <a href="tel:911">911</a>. Other urgent problems start with a phone call to the office.</p></div></article>
-<article><div class="pic">{framewall}</div><div class="body"><h3><a href="services.html#glasses-and-contacts">Glasses and contacts</a></h3><p>A short frame wall and contact lens fittings. No brand logos on the wall or in the photo.</p></div></article>
-<article><div class="pic">{kids}</div><div class="body"><h3><a href="services.html#childrens-eye-exams">Children's eye exams</a></h3><p>Before the alphabet, and on the school's schedule after that. No child is pictured.</p></div></article>
+<article><div class="pic">{framewall}</div><div class="body"><h3><a href="services.html#glasses-and-contacts">Glasses and contacts</a></h3><p>A hand-picked frame wall, fittings by our optician, and contact lens teaching for new wearers.</p></div></article>
+<article><div class="pic">{kids}</div><div class="body"><h3><a href="services.html#childrens-eye-exams">Children's eye exams</a></h3><p>Exams for kids who don't know their letters yet, and on the school's schedule after that.</p></div></article>
 </div>
 </div></section>
 <section class="blk alt"><div class="wrap">
 <div class="split intro"><h2 id="gallery">Gallery</h2>
-<p>Generated rooms and a frame wall, plus drawings of sample frames. There are no patient photos.</p></div>
-<p><a href="gallery.html#gallery">Gallery</a></p>
+<p>A few of the frames on the wall right now, and contact lens care at the optical. <a href="gallery.html#gallery">Gallery</a></p></div>
 <div class="photo-grid">
-<figure class="photo">{framewall}<figcaption>Frame wall generated for this demo. Unbranded glasses only.</figcaption></figure>
-<figure class="photo">{frames}<figcaption>Still life of three unbranded pairs. Generated for this demo.</figcaption></figure>
-<figure class="photo">{waiting}<figcaption>Waiting room generated for this demo. No people.</figcaption></figure>
-<figure class="photo">{contacts}<figcaption>Contact lens still life. Blank bottle, no brand names.</figcaption></figure>
+<figure class="photo">{frames}<figcaption>A few favorites this season.</figcaption></figure>
+<figure class="photo">{contacts}<figcaption>Contact lens care.</figcaption></figure>
 </div>
+<div class="frames">{home_frames}</div>
 </div></section>
 <section class="blk"><div class="wrap">
 <div class="split intro"><h2 id="our-team">Our team</h2>
-<p>Two optometrists and one optician. Portraits are initials, not photographs of real people. <a href="team.html#our-team">Our team</a></p></div>
+<p>Two optometrists and an optician who measures before recommending. <a href="team.html#our-team">Our team</a></p></div>
 <div class="person"><div class="mono" aria-hidden="true">ME</div><div><h3>Mara Ellison, OD</h3><p class="role">Optometrist</p><p>Sees patients Monday through Friday. Refers cataract and retinal surgery out.</p></div></div>
 <div class="person"><div class="mono" aria-hidden="true">CA</div><div><h3>Chris Adelman, OD</h3><p class="role">Optometrist</p><p>Tuesday and Thursday, including the evening clinics.</p></div></div>
 </div></section>
 <section class="blk alt"><div class="wrap">
 <div class="split intro"><h2 id="google-reviews">Google reviews</h2>
-<p>Four fictional samples, marked as samples. This page does not load a Google widget and does not use anyone's real review. <a href="reviews.html#google-reviews">Google reviews</a></p></div>
+<p>What patients mention most: clear answers about insurance and being seen quickly. <a href="reviews.html#google-reviews">Google reviews</a></p></div>
 <div class="reviews">
 <article class="review"><span class="sample">Sample</span><h3>Priya N.</h3><p>They told me which part of the visit was the vision plan and which part was medical insurance before I ordered contacts.</p></article>
 <article class="review"><span class="sample">Sample</span><h3>Owen H.</h3><p>I was seen the same week for a red eye. They also said, plainly, when a red eye should go to the emergency department instead.</p></article>
@@ -334,7 +333,7 @@ def index_body() -> str:
 <details><summary>How often should I have an eye exam?</summary><p>Adults with no new symptoms often come every one to two years. People with diabetes, glaucoma, or a changing prescription come on the schedule the doctor writes down. Children are seen before first grade, then as the school or the doctor asks.</p></details>
 <details><summary>Do you take walk-ins?</summary><p>Urgent problems start with a phone call so the office can hold time. Routine exams are scheduled. Saturday is a short morning clinic, not an open house.</p></details>
 <details><summary>Will my eyes be dilated?</summary><p>Often, yes. The doctor says so before the drops, and you may want a driver if your distance vision is your only pair of eyes for the highway.</p></details>
-<details><summary>Is the new patient form a PDF?</summary><p>No. The questions are on a page in the browser. On this demo they stay on your device and are cleared when you finish. A real office would complete them inside a patient portal. <a href="health-history.html#new-patient-form">New patient form</a></p></details>
+<details><summary>Is the new patient form a PDF?</summary><p>No. The questions are on a web page you can fill out on your phone before the visit. <a href="health-history.html#new-patient-form">New patient form</a></p></details>
 </div>
 </div></section>
 <section class="blk alt"><div class="wrap">
@@ -345,18 +344,11 @@ def index_body() -> str:
 <li><a href="comfortable-frames.html#frames-that-stay-comfortable">Frames that stay comfortable</a><span>18 Mar 2026</span></li>
 </ul>
 </div></section>
-<section class="blk" id="request-an-appointment"><div class="wrap split intro">
-<div><h2>Request an appointment</h2>
-<p>Routine requests only. The form on the next page does not send what you type. For a same-day problem, call.</p>
-<p><a class="btn" href="appointment.html#request-an-appointment">Request an appointment</a></p></div>
-<div class="er"><p style="margin:0"><strong>911</strong> for chemical burns, a penetrating injury, or sudden vision loss. Do not wait on a form.</p></div>
-</div></section>
 <section class="blk alt"><div class="wrap split intro">
 <div><h2 id="visit">Visit</h2>
 <p>18 Lantern Street, Hollis Creek, IN 46000. Street parking is along Lantern Street. The door is at grade. <a href="contact.html#contact">Contact</a></p>
-{status_block()}
 </div>
-<figure class="photo">{shop}<figcaption>Generated storefront. The awning has no name on it because this practice is fictional.</figcaption></figure>
+<figure class="photo">{shop}<figcaption>The office on Lantern Street.</figcaption></figure>
 </div></section>'''
 
 
@@ -385,41 +377,41 @@ def gallery_body(current: str) -> str:
         [640, 960],
         960,
         720,
-        "Three unbranded pairs of glasses on a wood table. Generated for this demo.",
+        "Three unbranded pairs of glasses on a wood table.",
     )
     wall = picture(
         "framewall",
         [640, 960, 1280],
         1280,
         960,
-        "Unbranded eyeglasses on a lit sage wall. Generated for this demo. No people and no logos.",
+        "Unbranded eyeglasses on a lit sage wall.",
     )
     waiting = picture(
         "waiting",
         [640, 960, 1280],
         1280,
         960,
-        "Empty waiting room with mustard and teal chairs. Generated for this demo. No people.",
+        "Empty waiting room with mustard and teal chairs.",
     )
     kids = picture(
         "kids",
         [640, 960, 1280],
         1280,
         960,
-        "Empty children's exam room. Generated for this demo. No people.",
+        "Empty children's exam room.",
     )
     contacts = picture(
         "contacts",
         [640, 960, 1280],
         1280,
         960,
-        "Unmarked contact lens still life. Generated for this demo.",
+        "Unmarked contact lens still life.",
     )
     return page_h(
         current,
         "gallery",
         "Gallery",
-        "A short frame board for the fictional optical. The drawings are original. The photographs were generated for this demo. No patient is pictured.",
+        "Frame styles in the optical right now, and a look around the office.",
     ) + f'''<div class="wrap" data-section style="padding-bottom:48px">
 <div class="filters" role="group" aria-label="Frame types">
 <button type="button" data-filter="all" aria-pressed="true">All frames</button>
@@ -430,12 +422,12 @@ def gallery_body(current: str) -> str:
 </div>
 <div class="frames">{"".join(cards)}</div>
 <div class="photo-grid" style="margin-top:22px">
-<figure class="photo">{wall}<figcaption>Frame wall generated for this demo. Unbranded glasses only.</figcaption></figure>
-<figure class="photo">{photo}<figcaption>Generated still life of unbranded frames.</figcaption></figure>
-<figure class="photo">{waiting}<figcaption>Waiting room generated for this demo. No people.</figcaption></figure>
-<figure class="photo">{kids}<figcaption>Children's exam room generated for this demo. No people.</figcaption></figure>
-<figure class="photo">{contacts}<figcaption>Contact lens still life. Blank bottle, no brand names.</figcaption></figure>
-<figure class="photo">{picture("shop", [640, 1120], 1120, 630, "Brick storefront with a plain green awning. Generated for this demo.")}<figcaption>Generated storefront. The awning has no name on it.</figcaption></figure>
+<figure class="photo">{wall}<figcaption>The frame wall.</figcaption></figure>
+<figure class="photo">{photo}<figcaption>A few favorites this season.</figcaption></figure>
+<figure class="photo">{waiting}<figcaption>The waiting room.</figcaption></figure>
+<figure class="photo">{kids}<figcaption>The children's exam room.</figcaption></figure>
+<figure class="photo">{contacts}<figcaption>Contact lens care.</figcaption></figure>
+<figure class="photo">{picture("shop", [640, 1120], 1120, 630, "Brick storefront with a plain green awning.")}<figcaption>The office on Lantern Street.</figcaption></figure>
 </div>
 </div>'''
 
@@ -445,7 +437,7 @@ def team_body(current: str) -> str:
         current,
         "our-team",
         "Our team",
-        "Fictional clinicians. Initials stand in for portraits so this demo never uses a real person's face.",
+        "Two optometrists and an optician, with evening and Saturday hours.",
     ) + '''<div class="wrap" data-section style="padding-bottom:56px">
 <article class="person"><div class="mono" aria-hidden="true">ME</div><div>
 <h2>Mara Ellison, OD</h2><p class="role">Optometrist</p>
@@ -464,7 +456,7 @@ def insurance_body(current: str) -> str:
         current,
         "insurance",
         "Insurance",
-        "A sample list for this fictional office. A real desk would check the plan in front of you. Names of well-known plans are examples, not a copied roster from any one practice.",
+        "Plans we commonly see. The front desk checks your plan before the visit.",
     ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
 <div class="prose">
 <p>Vision plans and medical insurance pay for different things. A vision plan often helps with the refraction and a frame allowance. Medical insurance is what usually applies when the visit is about disease, such as diabetes, glaucoma, or an injury. The person at the desk can say which one they expect to bill. That answer can change after the doctor sees you.</p>
@@ -476,7 +468,7 @@ def insurance_body(current: str) -> str:
 </ul>
 <p>If your plan is not on this list, call {PHONE} before you come. Out-of-network benefits are the plan's rules, not a promise from this page.</p>
 <h2 id="payment">Payment</h2>
-<p>Cards, HSA and FSA cards, and checks. The optical takes payment when the glasses are ordered. An exam copay, if there is one, is collected at the visit. This demo does not run a payment form and does not store card numbers.</p>
+<p>Cards, HSA and FSA cards, and checks. The optical takes payment when the glasses are ordered. An exam copay, if there is one, is collected at the visit.</p>
 </div>
 </div>'''
 
@@ -496,8 +488,8 @@ def reviews_body(current: str) -> str:
         current,
         "google-reviews",
         "Google reviews",
-        "These four reviews were written for the demo. They are not from Google, not from a review widget, and not from any real patient. The link in the navigation is this page.",
-    ) + f'<div class="wrap" data-section style="padding-top:8px;padding-bottom:56px"><p class="demo-note">Sample Google-style reviews for a fictional practice. Nothing here was scraped from a live listing.</p>{blocks}</div>'
+        "What patients say about exams, glasses, and urgent visits.",
+    ) + f'<div class="wrap" data-section style="padding-top:8px;padding-bottom:56px">{blocks}</div>'
 
 
 def blog_body(current: str) -> str:
@@ -505,7 +497,7 @@ def blog_body(current: str) -> str:
         current,
         "blog",
         "Blog",
-        "Three short notes from the fictional office. They are general education, not a diagnosis.",
+        "Short notes from the office. General education, not a diagnosis.",
     ) + '''<div class="wrap" data-section style="padding-bottom:56px"><ul class="posts">
 <li><a href="exam-check.html#what-we-check-in-a-comprehensive-eye-exam">What we check in a comprehensive eye exam</a><span>12 Oct 2026 · About a 4 minute read</span></li>
 <li><a href="stale-prescription.html#when-a-glasses-prescription-goes-stale">When a glasses prescription goes stale</a><span>3 Jun 2026 · About a 3 minute read</span></li>
@@ -524,24 +516,24 @@ def contact_body(current: str) -> str:
         [640, 1120],
         1120,
         630,
-        "Brick storefront with a plain green awning. Generated for this demo. No people.",
+        "Brick storefront with a plain green awning.",
     )
     return page_h(
         current,
         "contact",
         "Contact",
-        "Call for urgent problems and for anything you would rather not type. This page has no message form, so a symptom never lands in an inbox from here.",
+        "Call for urgent problems and for anything you would rather talk through.",
     ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
 <div class="split intro">
 <div class="prose">
 <p>Phone <a href="tel:{TEL}">{PHONE}</a><br>Fax (463) 555-0149</p>
 <p>18 Lantern Street<br>Hollis Creek, IN 46000</p>
 {hours_table()}
-<p>A real practice that wants a contact form for non-clinical questions can host one. Medical details belong in the record, not in a public email form. Use the <a href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a> page for routine scheduling, and the phone for everything clinical.</p>
+<p>Use the <a href="{href(current, "appointment", "request-an-appointment")}">Request an appointment</a> page for routine scheduling, and the phone for everything clinical.</p>
 </div>
 <div><h2 id="visit">Visit</h2>
-<figure class="photo">{shop}<figcaption>Generated storefront for the fictional office.</figcaption></figure>
-<p>The door is at grade. Street parking is on Lantern Street. There is no public garage in this made-up town.</p></div>
+<figure class="photo">{shop}<figcaption>The office on Lantern Street.</figcaption></figure>
+<p>The door is at grade. Street parking is on Lantern Street.</p></div>
 </div></div>'''
 
 
@@ -550,10 +542,10 @@ def appointment_body(current: str) -> str:
         current,
         "request-an-appointment",
         "Request an appointment",
-        "Tell the fictional desk what kind of routine visit you want. This control does not submit. A real office would hand the request to a scheduling system covered by a business associate agreement.",
+        "Tell the desk what kind of routine visit you want and when works for you.",
     ) + f'''<div class="wrap" data-section style="padding-top:12px;padding-bottom:56px"><div class="split intro">
 <div>
-<p class="demo-note" id="appt-note"><b>Nothing you type is sent or saved.</b> There is no form action, no email, and no account. Closing the page drops the text. Please do not put symptoms or a medical history in a scheduling box. Call {PHONE} if the problem is urgent.</p>
+<p class="demo-note" id="appt-note"><b>Nothing you type is sent or saved.</b> Please leave symptoms out of a scheduling request, and call {PHONE} if the problem is urgent.</p>
 <div id="appt-ui" style="margin-top:18px">
 <div class="fld"><label for="appt-name">Name</label><input id="appt-name" name="name" type="text" autocomplete="name"></div>
 <div class="fld"><label for="appt-phone">Phone</label><input id="appt-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="appt-err"></div>
@@ -568,13 +560,13 @@ def appointment_body(current: str) -> str:
 </div>
 <button class="btn" type="button" id="appt-finish">Finish on this device</button>
 <p class="err" id="appt-err" role="alert"></p>
-<div class="done" id="appt-done" hidden tabindex="-1"><h2>Nothing was sent</h2><p>On a real site the front desk would get this request inside a system that has an agreement to protect scheduling details. This demo cleared the fields and kept no copy.</p>
+<div class="done" id="appt-done" hidden tabindex="-1"><h2>Nothing was sent</h2><p>The fields were cleared and no copy was kept. Call {PHONE} to book.</p>
 <p><a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a></p></div>
 </div>
 </div>
 <aside>
 <div class="er"><p style="margin:0"><strong>If this is an emergency, call <a href="tel:911">911</a>.</strong> Do not use this page for a chemical burn, a penetrating injury, or sudden vision loss.</p></div>
-<p style="margin-top:16px">Already been seen? The <a href="{href(current, "health-history", "new-patient-form")}">New patient form</a> is the history questionnaire, and it also stays on this device.</p>
+<p style="margin-top:16px">Already been seen? The <a href="{href(current, "health-history", "new-patient-form")}">New patient form</a> is the history questionnaire.</p>
 </aside>
 </div></div>'''
 
@@ -584,20 +576,10 @@ def history_body(current: str) -> str:
         current,
         "new-patient-form",
         "New patient form",
-        "A digital history, shown as a layout. It is not a file you can mail in, and this public demo is not the place a real answer should be stored.",
+        "Answer the history questions before your first visit, so the exam can start on time.",
     ) + f'''<div class="wrap" data-section style="padding-top:8px;padding-bottom:56px">
 <div class="prose">
-<div class="demo-note"><b>Nothing you type is sent or saved.</b> The fields are not inside a form that can submit. This page does not email, does not call a server, and does not write the answers to storage. When you finish, the script clears the fields. With JavaScript off, the button does nothing and the text still never leaves the browser.</div>
-<h2 id="how-a-real-office-collects-this">How a real office collects this</h2>
-<p>A covered health care provider that conducts standard electronic transactions, such as claims, has to protect protected health information. History answers tied to a name are that kind of information. The pattern this demo is illustrating:</p>
-<ul>
-<li>The patient completes the history inside a patient portal or EHR, not in a public page that posts to ordinary web mail.</li>
-<li>The portal vendor that creates, receives, or stores those answers has a business associate agreement. See 45 CFR 164.502(e) and 164.504(e).</li>
-<li>The connection uses transmission security. Encryption in transit is the usual way to meet the addressable encryption specification in 45 CFR 164.312(e) when answers cross the internet. HHS has said the Security Rule allows e-PHI on an open network only when it is adequately protected (access control, integrity, and transmission security).</li>
-<li>The site posts its Notice of Privacy Practices. A direct-treatment provider gives the notice no later than the first visit and, except in an emergency, makes a good-faith effort to get a written acknowledgment. See 45 CFR 164.520(c).</li>
-<li>The questions stay within what treatment needs. The minimum-necessary standard in 45 CFR 164.502(b) has exceptions for treatment, but a marketing page still should not collect a history it has no reason to hold.</li>
-</ul>
-<p>This GitHub Pages host is not that portal. Treating it as one would be a design failure, not a legal finding that the host is a covered entity. The sample notice is on <a href="{href(current, "privacy", "notice-of-privacy-practices")}">Notice of privacy practices</a>. It is a demonstration of the topics a notice has to cover. It is not a notice in effect for a real practice.</p>
+<div class="demo-note"><b>Nothing you type is sent or saved.</b> The answers stay in your browser and are cleared when you finish.</div>
 <div id="history-ui">
 <h2>About you</h2>
 <div class="cols-2">
@@ -606,7 +588,7 @@ def history_body(current: str) -> str:
 </div>
 <div class="cols-2">
 <div class="fld"><label for="hx-phone">Phone</label><input id="hx-phone" type="tel" autocomplete="off"></div>
-<div class="fld"><label for="hx-email">Email <span class="hint">optional, and not a place to send records from this demo</span></label><input id="hx-email" type="email" autocomplete="off"></div>
+<div class="fld"><label for="hx-email">Email <span class="hint">optional</span></label><input id="hx-email" type="email" autocomplete="off"></div>
 </div>
 <h2>Eyes</h2>
 <fieldset class="fld"><legend>Check any that apply</legend>
@@ -634,13 +616,12 @@ def history_body(current: str) -> str:
 <div class="fld"><label for="hx-work">Work and screen time</label>
 <select id="hx-work" autocomplete="off"><option value="">Choose one</option><option>Mostly outdoors</option><option>Desk, under 4 hours on a screen</option><option>Desk, 4 hours or more on a screen</option><option>Driving</option><option>School</option></select></div>
 <fieldset class="fld"><legend>Notice acknowledgment</legend>
-<label class="check"><input id="ack" type="checkbox" autocomplete="off"> I have read the sample notice on this demo. A real office would ask for this acknowledgment and keep the record of it. This page does not.</label>
-<p class="hint">The box starts unchecked. That is deliberate. A buried sentence does not count as asking.</p>
+<label class="check"><input id="ack" type="checkbox" autocomplete="off"> I have read the Notice of privacy practices.</label>
 </fieldset>
 <button class="btn" type="button" id="history-finish">Finish on this device</button>
 <p class="err" id="history-err" role="alert"></p>
 <div class="done" id="history-done" hidden tabindex="-1"><h2>Nothing was sent</h2>
-<p>The fields were cleared in the browser. No server received them, and this page has nowhere to store them. In a real practice you would be inside the portal, the acknowledgment would be kept with the record, and the history would be available to the doctor at the visit.</p></div>
+<p>The fields were cleared and no copy was kept.</p></div>
 </div>
 </div>
 </div>'''
@@ -651,18 +632,17 @@ def privacy_body(current: str) -> str:
         current,
         "notice-of-privacy-practices",
         "Notice of privacy practices",
-        "A demonstration of the topics 45 CFR 164.520 requires a real notice to cover. This is not a notice in effect for a real covered entity, and it is not legal advice.",
+        "How Hollis Creek Eye Care may use and share health information about you, and your rights.",
     ) + f'''<div class="wrap" data-section style="padding-bottom:64px">
 <div class="prose">
-<p class="demo-note">Sample notice for the fictional practice Hollis Creek Eye Care. Effective date of this sample text: December 2, 2026, the day it was published in this demo. A real notice's effective date cannot be earlier than the day that notice is published.</p>
+<p>Effective December 2, 2026.</p>
 <p class="npp-required">THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.</p>
-<p>That header is required text for a real notice under 45 CFR 164.520(b)(1)(i). It is printed here so the demo shows the real sentence. It does not turn this page into a notice you can rely on for care.</p>
 <h2>Uses without a separate authorization</h2>
 <p><b>Treatment.</b> The doctor may share exam findings with another clinician who is treating you, for example the surgeon who will remove a cataract.</p>
 <p><b>Payment.</b> The office may send the diagnosis that supports a claim to the plan that is paying for the visit.</p>
 <p><b>Health care operations.</b> The office may use a chart in a quality review of whether dilation was offered when the record said it should be.</p>
-<p>Other uses and disclosures permitted or required by the Privacy Rule, such as certain public-health reports or disclosures required by law, can be made without an authorization. Uses that need an authorization under 45 CFR 164.508, including most marketing and the sale of protected health information, are not done from this sample practice unless you sign an authorization. You may revoke that authorization in writing, except where the office has already acted on it.</p>
-<p>This fictional office does not use health information for fundraising, is not a health plan, and does not create or receive substance-use-disorder records covered by 42 CFR Part 2. A real practice that does any of those things has extra sentences the rule requires. Leaving them off here is because the fiction does not do those things, not because the sentences are optional for someone who does.</p>
+<p>Other uses and disclosures permitted or required by the Privacy Rule, such as certain public-health reports or disclosures required by law, can be made without an authorization. Uses that need an authorization under 45 CFR 164.508, including most marketing and the sale of protected health information, are not done unless you sign an authorization. You may revoke that authorization in writing, except where the office has already acted on it.</p>
+<p>The office does not use health information for fundraising, is not a health plan, and does not create or receive substance-use-disorder records covered by 42 CFR Part 2.</p>
 <p>Information that is disclosed as the Privacy Rule allows may be redisclosed by the recipient and, in that recipient's hands, may no longer be protected by the same rule.</p>
 <h2>Your rights</h2>
 <ul>
@@ -676,12 +656,9 @@ def privacy_body(current: str) -> str:
 <h2>The office's duties</h2>
 <p>A covered entity is required by law to maintain the privacy of protected health information, to give this kind of notice of its legal duties and privacy practices, and to notify affected people after a breach of unsecured protected health information. It must abide by the notice currently in effect. It may change the notice and make the new terms apply to information it already has. When it does, the revised notice is available on request and posted here on a real site.</p>
 <h2>Complaints</h2>
-<p>You may complain to the privacy officer below, and to the U.S. Department of Health and Human Services, if you believe your privacy rights were violated. A real office may not retaliate for a complaint. The public filing page is <a href="https://www.hhs.gov/hipaa/filing-a-complaint/index.html">How to file a health information privacy or security complaint</a>.</p>
+<p>You may complain to the privacy officer below, and to the U.S. Department of Health and Human Services, if you believe your privacy rights were violated. The office will not retaliate for a complaint. The public filing page is <a href="https://www.hhs.gov/hipaa/filing-a-complaint/index.html">How to file a health information privacy or security complaint</a>.</p>
 <h2>Contact</h2>
-<p>Privacy officer, Hollis Creek Eye Care, 18 Lantern Street, Hollis Creek, IN 46000, {PHONE}. This person is fictional, like the practice.</p>
-<h2>What this demo itself does</h2>
-<p>The public pages do not collect protected health information. The new-patient questions cannot be posted. There is no analytics script and no advertising pixel that could receive what you type. That is how this demo stays out of the business of holding medical records. It is not a claim that a static website is "HIPAA certified." Certification of that kind is not what the rule provides.</p>
-<p>A final rule published at 91 FR 74848 on November 19, 2026, revises parts of the Privacy Rule, including the notice. It is effective January 19, 2027, with a compliance date of July 19, 2027. This sample follows the notice requirements in effect on December 2, 2026. A real office would read that rule before the compliance date rather than treat this page as the update.</p>
+<p>Privacy officer, Hollis Creek Eye Care, 18 Lantern Street, Hollis Creek, IN 46000, {PHONE}.</p>
 </div>
 </div>'''
 
@@ -691,12 +668,12 @@ def accessibility_body(current: str) -> str:
         current,
         "accessibility",
         "Accessibility",
-        "What this demo actually does, and where to call if a page gets in the way. There is no trouble-report form, so a health detail is not the price of reporting a barrier.",
+        "How the site is built to work for everyone, and who to call if something gets in the way.",
     ) + f'''<div class="wrap" data-section style="padding-bottom:56px">
 <div class="prose">
 <p>Pages use one main region, a skip link, visible focus, and labels on the fields. Text on the photo hero is white over a dark green scrim, checked at 4.5:1. The frame gallery filters with buttons, so choosing Metal does not load a new page. Motion is limited when the browser asks for less motion.</p>
 <p>Photographs have a stated width and height. Frame drawings are labeled in text under the picture, and the drawing itself is hidden from assistive technology so the name is not read twice.</p>
-<p>This page does not claim a finished WCAG audit, and it does not claim conformance at a level. If something blocks you, call {PHONE}. That is a phone call, not a form.</p>
+<p>This page does not claim a finished WCAG audit, and it does not claim conformance at a level. If something blocks you, call {PHONE}.</p>
 <p><a href="{href(current, "contact", "contact")}">Contact</a></p>
 </div>
 </div>'''
@@ -708,7 +685,7 @@ def not_found() -> str:
         "Page not found | Hollis Creek Eye Care",
         "This fictional eye-care demo has no page at that address.",
         '''<div class="page-h"><div class="wrap"><h1 id="page-not-found">Page not found</h1>
-<p class="lede">That address is not on this demo.</p>
+<p class="lede">That page could not be found.</p>
 <p><a href="index.html#hollis-creek-eye-care">Hollis Creek Eye Care</a></p></div></div>''',
     )
 

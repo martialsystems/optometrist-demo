@@ -43,20 +43,10 @@
 <section class="page-h"><div class="wrap">
 <p class="crumb"><a href="index.html#hollis-creek-eye-care">Hollis Creek Eye Care</a></p>
 <h1 id="new-patient-form">New patient form</h1>
-<p class="lede prose">A digital history, shown as a layout. It is not a file you can mail in, and this public demo is not the place a real answer should be stored.</p>
+<p class="lede prose">Answer the history questions before your first visit, so the exam can start on time.</p>
 </div></section><div class="wrap" data-section style="padding-top:8px;padding-bottom:56px">
 <div class="prose">
-<div class="demo-note"><b>Nothing you type is sent or saved.</b> The fields are not inside a form that can submit. This page does not email, does not call a server, and does not write the answers to storage. When you finish, the script clears the fields. With JavaScript off, the button does nothing and the text still never leaves the browser.</div>
-<h2 id="how-a-real-office-collects-this">How a real office collects this</h2>
-<p>A covered health care provider that conducts standard electronic transactions, such as claims, has to protect protected health information. History answers tied to a name are that kind of information. The pattern this demo is illustrating:</p>
-<ul>
-<li>The patient completes the history inside a patient portal or EHR, not in a public page that posts to ordinary web mail.</li>
-<li>The portal vendor that creates, receives, or stores those answers has a business associate agreement. See 45 CFR 164.502(e) and 164.504(e).</li>
-<li>The connection uses transmission security. Encryption in transit is the usual way to meet the addressable encryption specification in 45 CFR 164.312(e) when answers cross the internet. HHS has said the Security Rule allows e-PHI on an open network only when it is adequately protected (access control, integrity, and transmission security).</li>
-<li>The site posts its Notice of Privacy Practices. A direct-treatment provider gives the notice no later than the first visit and, except in an emergency, makes a good-faith effort to get a written acknowledgment. See 45 CFR 164.520(c).</li>
-<li>The questions stay within what treatment needs. The minimum-necessary standard in 45 CFR 164.502(b) has exceptions for treatment, but a marketing page still should not collect a history it has no reason to hold.</li>
-</ul>
-<p>This GitHub Pages host is not that portal. Treating it as one would be a design failure, not a legal finding that the host is a covered entity. The sample notice is on <a href="privacy.html#notice-of-privacy-practices">Notice of privacy practices</a>. It is a demonstration of the topics a notice has to cover. It is not a notice in effect for a real practice.</p>
+<div class="demo-note"><b>Nothing you type is sent or saved.</b> The answers stay in your browser and are cleared when you finish.</div>
 <div id="history-ui">
 <h2>About you</h2>
 <div class="cols-2">
@@ -65,7 +55,7 @@
 </div>
 <div class="cols-2">
 <div class="fld"><label for="hx-phone">Phone</label><input id="hx-phone" type="tel" autocomplete="off"></div>
-<div class="fld"><label for="hx-email">Email <span class="hint">optional, and not a place to send records from this demo</span></label><input id="hx-email" type="email" autocomplete="off"></div>
+<div class="fld"><label for="hx-email">Email <span class="hint">optional</span></label><input id="hx-email" type="email" autocomplete="off"></div>
 </div>
 <h2>Eyes</h2>
 <fieldset class="fld"><legend>Check any that apply</legend>
@@ -93,13 +83,12 @@
 <div class="fld"><label for="hx-work">Work and screen time</label>
 <select id="hx-work" autocomplete="off"><option value="">Choose one</option><option>Mostly outdoors</option><option>Desk, under 4 hours on a screen</option><option>Desk, 4 hours or more on a screen</option><option>Driving</option><option>School</option></select></div>
 <fieldset class="fld"><legend>Notice acknowledgment</legend>
-<label class="check"><input id="ack" type="checkbox" autocomplete="off"> I have read the sample notice on this demo. A real office would ask for this acknowledgment and keep the record of it. This page does not.</label>
-<p class="hint">The box starts unchecked. That is deliberate. A buried sentence does not count as asking.</p>
+<label class="check"><input id="ack" type="checkbox" autocomplete="off"> I have read the Notice of privacy practices.</label>
 </fieldset>
 <button class="btn" type="button" id="history-finish">Finish on this device</button>
 <p class="err" id="history-err" role="alert"></p>
 <div class="done" id="history-done" hidden tabindex="-1"><h2>Nothing was sent</h2>
-<p>The fields were cleared in the browser. No server received them, and this page has nowhere to store them. In a real practice you would be inside the portal, the acknowledgment would be kept with the record, and the history would be available to the doctor at the visit.</p></div>
+<p>The fields were cleared and no copy was kept.</p></div>
 </div>
 </div>
 </div>
