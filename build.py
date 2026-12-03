@@ -287,7 +287,7 @@ def index_body() -> str:
         ("trays", [400, 640, 960, 1200], 1200, 900, "Eyeglass frames sorted in display trays.", "Trays of frames to try on."),
         ("examroom", [400, 640, 960, 1200], 1200, 900, "An exam room with a slit lamp and two chairs.", "An exam room."),
     ]
-    figs = "".join(f'<figure class="photo">{picture(n, ws, w, h, alt, sizes="(min-width:1000px) 400px, (min-width:700px) 50vw, " + ("calc(100vw - 2rem)" if i == 0 else "calc(50vw - 1.5rem)"))}<figcaption>{cap}</figcaption></figure>' for i, (n, ws, w, h, alt, cap) in enumerate(gallery))
+    figs = "".join(f'<figure class="photo">{picture(n, ws, w, h, alt, sizes="(min-width:1000px) 400px, (min-width:700px) 50vw, " + ("calc(100vw - 2rem)" if i == 0 else "calc(50vw - 1.5rem)"))}</figure>' for i, (n, ws, w, h, alt, cap) in enumerate(gallery))
     return f'''<section class="hero" data-hero>
 <div class="hero__media">{hero}</div>
 <div class="container"><div class="hero__text">
@@ -312,7 +312,7 @@ def index_body() -> str:
 <p class="more-line">The practice also treats <a href="services.html#eye-conditions">Eye conditions</a> and offers <a href="services.html#myopia-management">Myopia management</a> for kids.</p>
 </div></section>
 <section class="section section--panel"><div class="container">
-{split_head("Inside the office", "gallery", "Gallery", "The optical and the exam rooms. Stock changes, so ask about a specific frame when you call.")}
+{split_head("Inside the office", "gallery", "Gallery", "This is where your own photos go: the frame wall, the exam rooms, the front desk and your team. Real photos of the office help new patients feel at ease before their first visit.")}
 <div class="photo-grid three">{figs}</div>
 <p class="more-line">More photos in <a href="gallery.html#gallery">Gallery</a>.</p>
 </div></section>
@@ -346,7 +346,7 @@ def index_body() -> str:
 </div>
 <h3 class="visit__hours">Office hours</h3>{hours_table()}
 </div>
-<figure class="start-7 visit__photo photo">{picture("waiting", [400, 640, 960, 1200], 1200, 900, "A waiting room with black chairs and a wall-mounted TV.", sizes="(min-width:900px) 50vw, calc(100vw - 2rem)")}<figcaption>The waiting room.</figcaption></figure>
+<figure class="start-7 visit__photo photo">{picture("waiting", [400, 640, 960, 1200], 1200, 900, "A waiting room with black chairs and a wall-mounted TV.", sizes="(min-width:900px) 50vw, calc(100vw - 2rem)")}</figure>
 </div>
 </div></section>'''
 
@@ -440,7 +440,7 @@ def gallery_body(current: str) -> str:
         ("contacts", [400, 640, 960, 1200], 1200, 900, "A soft contact lens resting on a fingertip.", "Soft contact lenses.", False),
     ]
     figs = "".join(
-        f'<figure class="photo{" wide" if wide else ""}">{picture(n, w, iw, ih, a, priority=wide, sizes="(min-width:1300px) 1240px, (min-width:700px) calc(100vw - 3.5rem), calc(100vw - 2rem)" if wide else "(min-width:1300px) 604px, (min-width:700px) calc(50vw - 2.75rem), calc(100vw - 2rem)")}<figcaption>{c}</figcaption></figure>'
+        f'<figure class="photo{" wide" if wide else ""}">{picture(n, w, iw, ih, a, priority=wide, sizes="(min-width:1300px) 1240px, (min-width:700px) calc(100vw - 3.5rem), calc(100vw - 2rem)" if wide else "(min-width:1300px) 604px, (min-width:700px) calc(50vw - 2.75rem), calc(100vw - 2rem)")}</figure>'
         for n, w, iw, ih, a, c, wide in pics
     )
     credits = "".join(
