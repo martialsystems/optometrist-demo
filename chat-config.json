@@ -148,7 +148,7 @@
     "form",
     "forms"
    ],
-   "a": "The [New patient form](health-history.html#new-patient-form) is where you put in your information before your first visit. You can fill it out on your phone. In this demo, nothing you type there is sent."
+   "a": "The [New patient forms](health-history.html#new-patient-forms) page has two options: fill out the form online, or download the PDF form and fill it on your computer or print it and bring it in. Use whichever is easier. In this demo, nothing you type is sent."
   },
   {
    "k": [
@@ -345,7 +345,7 @@
    "q": "appointment"
   },
   {
-   "label": "New patient form",
+   "label": "New patient forms",
    "q": "new patient form"
   },
   {

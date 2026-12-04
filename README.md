@@ -10,7 +10,7 @@ Static HTML and CSS. System fonts. The photographs are real photos from Wikimedi
 
 - `eyeforge/` is the GraphForge app layer (engine `martialsystems/graphforge`, `engine_pin.json`, product law, sanity script). It does not ship inside the pages.
 
-The new-patient questions are a layout. They are not inside a form that can submit, and the page does not send or store what someone types. See `docs/REVIEW.md` for the notes on the reference site and the legal sources used for that pattern.
+The New patient forms page offers two options: an online demo form and a fillable PDF (`forms/new-patient-intake-form.pdf`). The online form does not submit anywhere: no network request, and nothing typed is kept. Both read their questions from `scripts/intake_spec.py`. `python3 scripts/build_intake_pdf.py` rebuilds the PDF (needs `reportlab` and `pypdf`), and `python3 scripts/check_intake_pdf.py` checks it and writes a filled test copy. The form does not ask for a Social Security number. See `docs/REVIEW.md` for the notes on the reference site and the legal sources used for that pattern.
 
 ## Photo credits
 

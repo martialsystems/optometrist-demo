@@ -85,20 +85,26 @@
     });
   }
 
-  var history = document.getElementById("history-ui");
-  if (history) {
-    var finish = document.getElementById("history-finish");
-    finish.addEventListener("click", function () {
+  var intake = document.getElementById("intake-form");
+  if (intake) {
+    /* Demo only: no fetch, no XHR, no beacon. Nothing is read out of the fields or kept. */
+    intake.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var err = document.getElementById("intake-err");
+      var done = document.getElementById("intake-done");
+      var need = ["in-name", "in-sign"].filter(function (id) { return !document.getElementById(id).value.trim(); });
       var ack = document.getElementById("ack");
-      var err = document.getElementById("history-err");
-      if (!ack.checked) {
-        err.textContent = "Check the notice acknowledgment. It is not pre-checked, and this demo does not store it.";
-        ack.focus();
+      if (need.length || !ack.checked) {
+        var first = need.length ? document.getElementById(need[0]) : ack;
+        err.textContent = need.length
+          ? "Add the patient name and a typed signature to try the form. Nothing is sent either way."
+          : "Check the notice acknowledgment to try the form. Nothing is sent either way.";
+        done.hidden = true;
+        first.focus();
         return;
       }
       err.textContent = "";
-      clearFields(history);
-      var done = document.getElementById("history-done");
+      clearFields(intake);
       done.hidden = false;
       done.focus();
     });

@@ -6,9 +6,12 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import intake_spec  # noqa: E402
 ORIGIN = "https://martialsystems.github.io/optometrist-demo"
 PHONE = "(463) 555-0148"
 TEL = "+14635550148"
@@ -142,7 +145,7 @@ NAV = [
 def nav(current: str) -> str:
     more = NAV + [
         ("Contact", "contact", "contact"),
-        ("New patient form", "health-history", "new-patient-form"),
+        ("New patient forms", "health-history", "new-patient-forms"),
         ("Request an appointment", "appointment", "request-an-appointment"),
     ]
     def link(label, p, a):
@@ -173,7 +176,7 @@ def footer(current: str) -> str:
 <p>{ADDR}<br>{CITY}</p>
 <p><a href="tel:{TEL}">{PHONE}</a></p></div>
 <div><h2>Patients</h2><ul>
-{a("New patient form", "health-history", "new-patient-form")}
+{a("New patient forms", "health-history", "new-patient-forms")}
 {a("Contact", "contact", "contact")}
 {a("Accessibility", "accessibility", "accessibility")}
 {a("Notice of privacy practices", "privacy", "notice-of-privacy-practices")}
@@ -238,7 +241,7 @@ def layout(current: str, title: str, description: str, body: str, extra_head: st
 PAGE_ART = {
     "services": "phoropter", "our-team": "waiting", "insurance": "examroom", "faq": "examroom",
     "reviews": "waiting", "blog": "woodframes", "gallery": "trays", "contact": "waiting",
-    "new-patient-form": "examroom", "request-an-appointment": "examroom", "accessibility": "hero",
+    "new-patient-forms": "examroom", "request-an-appointment": "examroom", "accessibility": "hero",
     "privacy": "hero", "notice-of-privacy-practices": "hero", "page-not-found": "hero",
     "what-we-check-in-a-comprehensive-eye-exam": "phoropter", "when-a-glasses-prescription-goes-stale": "framewall",
 }
@@ -247,7 +250,7 @@ PAGE_ART = {
 def page_h(current: str, heading_id: str, heading: str, lede: str, extra: str = "") -> str:
     crumb = f'<a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a>'
     art_name = PAGE_ART.get(heading_id, "framewall")
-    art = f'<div class="page-head__art" aria-hidden="true"><img src="img/{art_name}-960.webp" alt="" width="960" height="720" loading="eager" decoding="async"></div>'
+    art = f'<div class="page-head__art" data-layout-ignore aria-hidden="true"><img src="img/{art_name}-960.webp" alt="" width="960" height="720" loading="eager" decoding="async"></div>'
     return f'<section class="page-head page-head--art">{art}<div class="container">{split_head(crumb, heading_id, heading, "", "h1")}{extra}</div></section>'
 
 
@@ -274,6 +277,7 @@ FAQ_BODY = '''<div class="span-4"><figure class="faq-photo">@@FIG@@
 <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Human_eye_iris_5.jpg" rel="noopener noreferrer">Kamil Saitov</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>, cropped</figcaption></figure></div>
 <div class="faq start-7">
 <details><summary>How often should I have an eye exam?</summary><p>Adults with no new symptoms often come every one to two years. People with diabetes, glaucoma, or a changing prescription come on the schedule the doctor writes down. Children are seen before first grade, then as the school or the doctor asks.</p></details>
+<details><summary>Do I have to fill out forms before my visit?</summary><p>It helps, because the exam can start on time. Both options are available: fill out the form online, or <a href="forms/new-patient-intake-form.pdf" download>download the PDF form</a> and fill it on your computer, or print it and bring it in. You can find both on the <a href="health-history.html#new-patient-forms">New patient forms</a> page.</p></details>
 <details><summary>Do you take walk-ins?</summary><p>Urgent problems start with a phone call so the office can hold time. Routine exams are scheduled.</p></details>
 <details><summary>Will my eyes be dilated?</summary><p>Often, yes. The doctor tells you before the drops go in. Your distance vision can stay blurry for a few hours, so you may want someone else to drive.</p></details>
 <details><summary>Does insurance cover an eye exam?</summary><p>Many plans do, but coverage varies. The front desk will help check your benefits. More on the <a href="insurance.html#insurance">Insurance</a> page.</p></details>
@@ -313,7 +317,7 @@ def index_body() -> str:
 <a class="button" href="appointment.html#request-an-appointment">Request an appointment</a>
 <a class="button button--ghost" href="tel:{TEL}">Call {PHONE}</a>
 </div>
-<div class="hero-meta">{status_badge()}<span>{ADDR}, Hollis Creek</span><span>First visit? Fill out the <a href="health-history.html#new-patient-form">New patient form</a></span></div>
+<div class="hero-meta">{status_badge()}<span>{ADDR}, Hollis Creek</span><span>First visit? Fill out the <a href="health-history.html#new-patient-forms">New patient forms</a></span></div>
 </div></div>
 </section>
 <section class="section"><div class="container">
@@ -602,65 +606,148 @@ def appointment_body(current: str) -> str:
 </div>
 <aside class="start-9">
 <div class="side-card warn"><p><strong>If this is an emergency, call <a href="tel:911">911</a>.</strong> Don't use this page for a chemical burn, a penetrating injury, or sudden vision loss.</p></div>
-<div class="side-card"><p>First visit? Fill out the <a href="{href(current, "health-history", "new-patient-form")}">New patient form</a> before you come in.</p></div>
+<div class="side-card"><p>First visit? Fill out the <a href="{href(current, "health-history", "new-patient-forms")}">New patient forms</a> online, or download the PDF, before you come in.</p></div>
 </aside>
 </div></section>'''
+
+
+def _t(fid, label, kind="text", autocomplete="off", hint="", extra=""):
+    h = f' <span class="hint">{hint}</span>' if hint else ""
+    ac = f' autocomplete="{autocomplete}"'
+    return f'<div class="fld"><label for="{fid}">{label}{h}</label><input id="{fid}" name="{fid}" type="{kind}"{ac}{extra}></div>'
+
+
+def _ta(fid, label, rows=3):
+    return f'<div class="fld"><label for="{fid}">{label}</label><textarea id="{fid}" name="{fid}" rows="{rows}" autocomplete="off"></textarea></div>'
+
+
+def _cb(fid, label):
+    return f'<label class="check"><input type="checkbox" id="{fid}" name="{fid}"><span>{label}</span></label>'
+
+
+def _grid(items, prefix=""):
+    return '<div class="check-grid">' + "".join(_cb(prefix + k, l) for k, l in items) + "</div>"
+
+
+def intake_form(current: str) -> str:
+    fam = "".join(
+        f'<fieldset class="fld fam"><legend>{lab}</legend><div class="check-row">'
+        + "".join(_cb(f"fam_{k}_{w}", wl) for w, wl in intake_spec.FAMILY_WHO)
+        + "</div></fieldset>"
+        for k, lab in intake_spec.FAMILY
+    )
+    comfort = "".join(
+        f'<fieldset class="fld scale-q"><legend>{lab}</legend><div class="scale"><span class="scale-end">Never</span>'
+        + "".join(
+            f'<label class="scale-opt"><input type="radio" name="{k}" value="{n}" aria-label="{n} of 5, {lab}"><span aria-hidden="true">{n}</span></label>'
+            for n in range(1, 6)
+        )
+        + '<span class="scale-end">Always</span></div></fieldset>'
+        for k, lab in intake_spec.COMFORT
+    )
+    return f"""<form class="intake" id="intake-form" action="javascript:void(0)" novalidate aria-labelledby="fill-out-online">
+<div class="form-section">
+<h3>Patient information</h3>
+<div class="cols-2">{_t("in-name", "Patient full name", autocomplete="name")}{_t("in-dob", "Date of birth", "date", "bday")}</div>
+{_t("in-guardian", "Parent or guardian", hint="if the patient is under 18")}
+<div class="cols-2">{_t("in-phone", "Mobile phone", "tel", "tel", extra=' inputmode="tel"')}{_t("in-email", "Email", "email", "email")}</div>
+{_t("in-street", "Street address", autocomplete="street-address")}
+<div class="cols-city">{_t("in-city", "City", autocomplete="address-level2")}{_t("in-state", "State", autocomplete="address-level1")}{_t("in-zip", "ZIP", autocomplete="postal-code", extra=' inputmode="numeric"')}</div>
+<fieldset class="fld"><legend>Reminders</legend>
+{_cb("consent_text", "OK to text me appointment reminders")}
+{_cb("consent_email", "OK to email me reminders and receipts")}
+</fieldset>
+<div class="cols-3">{_t("in-em-name", "Emergency contact name")}{_t("in-em-rel", "Relationship")}{_t("in-em-phone", "Emergency contact phone", "tel", extra=' inputmode="tel"')}</div>
+</div>
+<div class="form-section">
+<h3>Insurance</h3>
+{_cb("no_insurance", "No insurance. I will pay at my visit")}
+<p class="sub">Medical insurance</p>
+<div class="cols-2">{_t("in-med-carrier", "Carrier")}{_t("in-med-id", "Member ID")}</div>
+<div class="cols-2">{_t("in-med-insured", "Insured person's name")}{_t("in-med-insured-dob", "Insured person's date of birth", "date")}</div>
+<p class="sub">Vision insurance</p>
+<div class="cols-2">{_t("in-vis-carrier", "Carrier")}{_t("in-vis-id", "Member ID")}</div>
+<div class="cols-2">{_t("in-vis-insured", "Insured person's name")}{_t("in-vis-insured-dob", "Insured person's date of birth", "date")}</div>
+<p class="note-s">We do not ask for a Social Security number.</p>
+</div>
+<div class="form-section">
+<h3>Your visit</h3>
+{_ta("in-reason", "What brings you in? Tell us in your own words")}
+<div class="cols-2">{_t("in-last-exam", "Last eye exam", hint="month and year")}{_t("in-heard", "How did you hear about us?")}</div>
+</div>
+<div class="form-section">
+<h3>Health history</h3>
+<fieldset class="fld"><legend>I currently wear</legend><div class="check-row">{_cb("wear_glasses", "Glasses")}{_cb("wear_contacts", "Contact lenses")}{_cb("wear_neither", "Neither")}</div></fieldset>
+{_t("in-contact-brand", "Contact lens brand", hint="if you wear them")}
+{_t("in-allergies", "Allergies to medicines", hint='write "none" if none')}
+{_ta("in-meds", "Medicines, eye drops, and supplements you take")}
+<fieldset class="fld"><legend>Tobacco</legend><div class="check-row">
+<label class="check"><input type="radio" name="tobacco" value="never"><span>Never</span></label>
+<label class="check"><input type="radio" name="tobacco" value="former"><span>Former</span></label>
+<label class="check"><input type="radio" name="tobacco" value="current"><span>Current</span></label></div></fieldset>
+<fieldset class="fld"><legend>Do you have, or have you had, any of these?</legend>{_grid(intake_spec.CONDITIONS)}</fieldset>
+{_t("in-health-other", "Anything else we should know about your health")}
+</div>
+<div class="form-section">
+<h3>Eye history</h3>
+<fieldset class="fld"><legend>Any of these right now?</legend>{_grid(intake_spec.SYMPTOMS)}</fieldset>
+<fieldset class="fld"><legend>Any of these in the past? Diagnoses and surgeries</legend>{_grid(intake_spec.DIAGNOSES)}</fieldset>
+{_t("in-eye-other", "Other eye problems, injuries, or surgeries", hint="with the approximate year")}
+</div>
+<div class="form-section">
+<h3>Family eye history</h3>
+<p class="sub-note">Check each blood relative who has or had the condition.</p>
+{fam}
+</div>
+<div class="form-section">
+<h3>Daily comfort</h3>
+<p class="sub-note">In the past month, how often do you notice each of these? 1 means never, 5 means always.</p>
+{comfort}
+</div>
+<div class="form-section">
+<h3>Signature</h3>
+<p class="sub-note">The answers on this form are true and complete to the best of my knowledge. I will tell the office if my health, medicines, or insurance change.</p>
+<div class="cols-2">{_t("in-sign", "Type your full name as your signature", autocomplete="name")}{_t("in-sign-date", "Date", "date")}</div>
+<div class="fld"><label class="check"><input id="ack" type="checkbox" name="ack"><span>I have read the <a href="{href(current, "privacy", "notice-of-privacy-practices")}">Notice of privacy practices</a>.</span></label></div>
+<button class="button" type="submit" id="intake-submit">Submit demo form</button>
+<p class="err" id="intake-err" role="alert"></p>
+<div class="done" id="intake-done" hidden tabindex="-1"><h3>Demo only</h3>
+<p><strong>In a live site this goes securely to the office.</strong> Here, nothing was sent or saved, and the fields were cleared.</p></div>
+</div>
+</form>"""
 
 
 def history_body(current: str) -> str:
     return page_h(
         current,
-        "new-patient-form",
-        "New patient form",
-        "Answer the history questions before your first visit, so the exam can start on time.",
-    ) + f''' <section class="section"><div class="container">
-<div class="prose">
-<div class="demo-note"><b>Nothing you type is sent or saved.</b> The answers stay in your browser and are cleared when you finish. This preview form is not connected to the office. A live version would hand off to a secure patient portal run by a business associate under a signed agreement, with the practice's Notice of privacy practices (45 CFR 164.520).</div>
-<div id="history-ui">
-<h2>About you</h2>
-<div class="cols-2">
-<div class="fld"><label for="hx-name">Patient name</label><input id="hx-name" type="text" autocomplete="off"></div>
-<div class="fld"><label for="hx-dob">Date of birth</label><input id="hx-dob" type="date" autocomplete="off"></div>
+        "new-patient-forms",
+        "New patient forms",
+        "Fill out your intake form before your first visit, so the exam can start on time.",
+    ) + f"""<section class="section"><div class="container">
+{split_head("Before your first visit", "choose-an-option", "Two ways to fill it out", "Either one works. Pick whichever is easier for you. The office gets the same questions both ways.")}
+<div class="intake-opts">
+<div class="opt-card"><p class="kicker">Option 1</p><h3>Fill out online</h3>
+<p>Answer on your phone or computer. It takes about ten minutes and works on any screen size.</p>
+<a class="button" href="#fill-out-online">Fill out online</a></div>
+<div class="opt-card"><p class="kicker">Option 2</p><h3>Download PDF form</h3>
+<p>Fill on your computer, or print and bring it. Three pages, Letter size, ready to type in.</p>
+<a class="button button--ghost" href="forms/new-patient-intake-form.pdf" download="Hollis-Creek-new-patient-intake-form.pdf">Download PDF form</a></div>
 </div>
-<div class="cols-2">
-<div class="fld"><label for="hx-phone">Phone</label><input id="hx-phone" type="tel" autocomplete="off"></div>
-<div class="fld"><label for="hx-email">Email <span class="hint">optional</span></label><input id="hx-email" type="email" autocomplete="off"></div>
+<p class="fine-print">Prefer to do it at the office? Come ten minutes early and the front desk will hand you a clipboard.</p>
+</div></section>
+<section class="section section--tint"><div class="container grid12">
+<div class="span-8">
+<div class="form-head"><p class="kicker">Option 1</p><h2 id="fill-out-online">Fill out online</h2></div>
+<p class="demo-note"><b>Demo only. Nothing you type is sent or saved.</b> In a live site this form goes securely to the office. You can try it out with made-up answers.</p>
+{intake_form(current)}
+<p class="fine-print">Small print: the live online version of this form runs on a HIPAA-compliant form service, under a signed business associate agreement, and links to the practice's Notice of privacy practices. This demo has no service behind it.</p>
 </div>
-<h2>Eyes</h2>
-<fieldset class="fld"><legend>Check any that apply</legend>
-<label class="check"><input type="checkbox" autocomplete="off"> Dry eye</label>
-<label class="check"><input type="checkbox" autocomplete="off"> Glaucoma or high eye pressure</label>
-<label class="check"><input type="checkbox" autocomplete="off"> Cataract</label>
-<label class="check"><input type="checkbox" autocomplete="off"> Eye surgery</label>
-<label class="check"><input type="checkbox" autocomplete="off"> Eye injury</label>
-<label class="check"><input type="checkbox" autocomplete="off"> An eye that turns</label>
-</fieldset>
-<h2>Other health</h2>
-<fieldset class="fld"><legend>The doctor asks because these change the exam</legend>
-<label class="check"><input type="checkbox" autocomplete="off"> Diabetes</label>
-<label class="check"><input type="checkbox" autocomplete="off"> High blood pressure</label>
-<label class="check"><input type="checkbox" autocomplete="off"> Thyroid disease</label>
-<label class="check"><input type="checkbox" autocomplete="off"> Pregnant or nursing</label>
-</fieldset>
-<div class="fld"><label for="hx-meds">Medicines and drops</label><textarea id="hx-meds" autocomplete="off"></textarea></div>
-<div class="fld"><label for="hx-allergy">Allergies</label><textarea id="hx-allergy" autocomplete="off"></textarea></div>
-<h2>Family eyes</h2>
-<fieldset class="fld"><legend>Parents or siblings</legend>
-<label class="check"><input type="checkbox" autocomplete="off"> Glaucoma</label>
-<label class="check"><input type="checkbox" autocomplete="off"> Macular degeneration</label>
-</fieldset>
-<div class="fld"><label for="hx-work">Work and screen time</label>
-<select id="hx-work" autocomplete="off"><option value="">Choose one</option><option>Mostly outdoors</option><option>Desk, under 4 hours on a screen</option><option>Desk, 4 hours or more on a screen</option><option>Driving</option><option>School</option></select></div>
-<fieldset class="fld"><legend>Notice acknowledgment</legend>
-<label class="check"><input id="ack" type="checkbox" autocomplete="off"> I have read the Notice of privacy practices.</label>
-</fieldset>
-<button class="button" type="button" id="history-finish">Finish on this device</button>
-<p class="err" id="history-err" role="alert"></p>
-<div class="done" id="history-done" hidden tabindex="-1"><h2>Nothing was sent</h2>
-<p>The fields were cleared and no copy was kept.</p></div>
-</div>
-</div>
-</div></section>'''
+<aside class="start-9 sticky-aside">
+<div class="side-card"><h3>Prefer paper?</h3><p>The <a href="forms/new-patient-intake-form.pdf" download="Hollis-Creek-new-patient-intake-form.pdf">PDF form</a> asks the same questions. Fill it on your computer, or print it and bring it in.</p></div>
+<div class="side-card"><h3>Bring with you</h3><ul><li>Photo ID</li><li>Insurance cards</li><li>Your current glasses and contacts</li><li>A list of your medicines</li></ul></div>
+<div class="side-card warn"><p><strong>If this is an emergency, call <a href="tel:911">911</a>.</strong> Do not use a form for a chemical burn, a penetrating injury, or sudden vision loss.</p></div>
+</aside>
+</div></section>"""
 
 
 def privacy_body(current: str) -> str:
@@ -856,8 +943,8 @@ def main() -> None:
         ),
         "health-history": layout(
             "health-history",
-            "New patient form | Hollis Creek Eye Care",
-            "New-patient history questions for Hollis Creek Eye Care.",
+            "New patient forms | Hollis Creek Eye Care",
+            "Fill out the Hollis Creek Eye Care new-patient intake form online, or download the fillable PDF.",
             history_body("health-history"),
         ),
         "privacy": layout(

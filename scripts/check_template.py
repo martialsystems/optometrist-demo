@@ -12,6 +12,7 @@ whose text matches the link.
 
 from __future__ import annotations
 
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -134,8 +135,16 @@ def main() -> int:
     for name, page in pages.items():
         if page.nested_wrap:
             errors.append(f"{name}: nested .container")
-        if page.forms:
+        raw = (ROOT / name).read_text(encoding="utf-8")
+        if page.forms and name != "health-history.html":
             errors.append(f"{name}: has a form element")
+        if name == "health-history.html":
+            # the one demo form: it must not be able to submit anywhere
+            tags = re.findall(r"<form\b[^>]*>", raw)
+            if len(tags) != 1 or 'action="javascript:void(0)"' not in tags[0] or "method=" in tags[0]:
+                errors.append(f"{name}: the demo form must use action=javascript:void(0) and no method")
+            if re.search(r"fetch\(|XMLHttpRequest|sendBeacon", (ROOT / "site.js").read_text(encoding="utf-8")):
+                errors.append("site.js: network call in the demo form script")
         html = (ROOT / name).read_text(encoding="utf-8").lower()
         for banned in ("wagner", "samuel", "mansueto", "dyer", "richard road", "864-1430", "logo-practice", "staff-", "img/brands/"):
             if banned in html:
@@ -157,6 +166,8 @@ def main() -> int:
                 target_name = "index.html"
             else:
                 target_name = path.split("/")[-1]
+            if path.startswith("forms/") and path.endswith(".pdf") and (ROOT / path).is_file():
+                continue
             if target_name not in pages and not target_name.endswith(".html"):
                 errors.append(f"{name}: odd href {href}")
                 continue
