@@ -86,9 +86,10 @@ def picture(name: str, widths: list[int], w: int, h: int, alt: str, priority: bo
 
 def split_head(kicker: str, heading_id: str, heading: str, intro: str = "", level: str = "h2") -> str:
     intro_html = f'<p class="split-head__intro">{intro}</p>' if intro else ""
+    # id lives on the block so a hash jump lands the kicker, not the heading under it.
     return (
-        f'<div class="split-head" data-split-head><div class="split-head__title"><p class="kicker">{kicker}</p>'
-        f'<{level} id="{heading_id}">{heading}</{level}></div>{intro_html}</div>'
+        f'<div class="split-head" data-split-head id="{heading_id}"><div class="split-head__title"><p class="kicker">{kicker}</p>'
+        f'<{level}>{heading}</{level}></div>{intro_html}</div>'
     )
 
 
@@ -248,7 +249,7 @@ PAGE_ART = {
 
 
 def page_h(current: str, heading_id: str, heading: str, lede: str, extra: str = "") -> str:
-    crumb = f'<a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a>'
+    crumb = '<a href="index.html">Hollis Creek Eye Care</a>'
     art_name = PAGE_ART.get(heading_id, "framewall")
     art = f'<div class="page-head__art" data-layout-ignore aria-hidden="true"><img src="img/{art_name}-960.webp" alt="" width="960" height="720" loading="eager" decoding="async"></div>'
     return f'<section class="page-head page-head--art">{art}<div class="container">{split_head(crumb, heading_id, heading, "", "h1")}{extra}</div></section>'
@@ -292,7 +293,7 @@ def faq_cols() -> str:
 
 
 def faq_section() -> str:
-    return '<section class="section"><div class="container grid12 faq-grid">\n<div class="faq-head"><p class="kicker">Before your visit</p><h2 id="faq">FAQ</h2></div>\n' + faq_cols() + '</div></section>'
+    return '<section class="section"><div class="container grid12 faq-grid">\n<div class="faq-head" id="faq"><p class="kicker">Before your visit</p><h2>FAQ</h2></div>\n' + faq_cols() + '</div></section>'
 
 
 def faq_body(current: str) -> str:
@@ -601,7 +602,7 @@ def appointment_body(current: str) -> str:
 <button class="button" type="button" id="appt-finish">Finish on this device</button>
 <p class="err" id="appt-err" role="alert"></p>
 <div class="done" id="appt-done" hidden tabindex="-1"><h2>Nothing was sent</h2><p>The fields were cleared and no copy was kept. Call {PHONE} to book.</p>
-<p><a href="{href(current, "index", "hollis-creek-eye-care")}">Hollis Creek Eye Care</a></p></div>
+<p><a href="index.html">Hollis Creek Eye Care</a></p></div>
 </div>
 </div>
 <aside class="start-9">
@@ -737,7 +738,7 @@ def history_body(current: str) -> str:
 </div></section>
 <section class="section section--tint"><div class="container grid12">
 <div class="span-8">
-<div class="form-head"><p class="kicker">Option 1</p><h2 id="fill-out-online">Fill out online</h2></div>
+<div class="form-head" id="fill-out-online"><p class="kicker">Option 1</p><h2>Fill out online</h2></div>
 <p class="demo-note"><b>Demo only. Nothing you type is sent or saved.</b> In a live site this form goes securely to the office. You can try it out with made-up answers.</p>
 {intake_form(current)}
 <p class="fine-print">Small print: the live online version of this form runs on a HIPAA-compliant form service, under a signed business associate agreement, and links to the practice's Notice of privacy practices. This demo has no service behind it.</p>
@@ -806,7 +807,7 @@ def not_found() -> str:
         "Page not found | Hollis Creek Eye Care",
         "There is no page at that address.",
         page_h("missing", "page-not-found", "Page not found", "That page could not be found.")
-        + '<section class="section"><div class="container"><p><a href="index.html#hollis-creek-eye-care">Hollis Creek Eye Care</a></p></div></section>',
+        + '<section class="section"><div class="container"><p><a href="index.html">Hollis Creek Eye Care</a></p></div></section>',
     )
 
 def write_site_index(pages: dict) -> None:
@@ -818,13 +819,23 @@ def write_site_index(pages: dict) -> None:
         fn = "index.html" if name == "index" else f"{name}.html"
         m = re.search(r"<main[^>]*>(.*)</main>", page, re.S)
         body = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", m.group(1), flags=re.S)
-        heads = list(re.finditer(r'<h([12])[^>]*\bid="([^"]+)"[^>]*>(.*?)</h\1>', body, re.S))
-        for i, h in enumerate(heads):
-            end = heads[i + 1].start() if i + 1 < len(heads) else len(body)
-            text = re.sub(r"<[^>]+>", " ", body[h.end():end])
-            alts = " ".join(re.findall(r'alt="([^"]+)"', body[h.end():end]))
+        found = []
+        for m in re.finditer(
+            r'<h([12])[^>]*\bid="([^"]+)"[^>]*>(.*?)</h\1>'
+            r'|<div class="(?:split-head|form-head|faq-head)"[^>]*\bid="([^"]+)"[^>]*>.*?<h([12])[^>]*>(.*?)</h\5>',
+            body,
+            re.S,
+        ):
+            if m.group(2):
+                found.append((m.start(), m.end(), m.group(2), m.group(3)))
+            else:
+                found.append((m.start(), m.end(), m.group(4), m.group(6)))
+        for i, (start, end, hid, title) in enumerate(found):
+            stop = found[i + 1][0] if i + 1 < len(found) else len(body)
+            text = re.sub(r"<[^>]+>", " ", body[end:stop])
+            alts = " ".join(re.findall(r'alt="([^"]+)"', body[end:stop]))
             text = H.unescape(re.sub(r"\s+", " ", text + " " + alts)).strip().lower()
-            entries.append({"h": H.unescape(re.sub(r"<[^>]+>", "", h.group(3))).strip(), "u": f"{fn}#{h.group(2)}", "t": text})
+            entries.append({"h": H.unescape(re.sub(r"<[^>]+>", "", title)).strip(), "u": f"{fn}#{hid}", "t": text})
     (ROOT / "site-index.json").write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
     print("site-index.json", len(entries))
 
