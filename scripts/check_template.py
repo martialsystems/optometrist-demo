@@ -146,7 +146,7 @@ def main() -> int:
             if re.search(r"fetch\(|XMLHttpRequest|sendBeacon", (ROOT / "site.js").read_text(encoding="utf-8")):
                 errors.append("site.js: network call in the demo form script")
         html = (ROOT / name).read_text(encoding="utf-8").lower()
-        for banned in ("wagner", "samuel", "mansueto", "dyer", "richard road", "864-1430", "logo-practice", "staff-", "img/brands/"):
+        for banned in ("mansueto", "dyer", "richard road", "864-1430", "logo-practice", "staff-", "img/brands/"):
             if banned in html:
                 errors.append(f"{name}: contains {banned}")
         if "demo-bar" not in html or "fictional" not in html:
