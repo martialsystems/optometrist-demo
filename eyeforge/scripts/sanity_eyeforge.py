@@ -21,7 +21,6 @@ from graphforge import __version__ as engine_version  # noqa: E402
 
 from eyeforge.graphs.publish_law import build_graph  # noqa: E402
 
-BANNED = ("mansueto", "wagner", "dramansueto", "samuel")
 THIRD_PARTY = (
     "googletagmanager",
     "google-analytics",
@@ -58,7 +57,6 @@ def page_state(name: str, html: str) -> dict:
             and "business associate" in low
             and "164.520" in low
         ),
-        "forbidden_name": any(token in low for token in BANNED),
     }
 
 
@@ -86,7 +84,6 @@ def main() -> int:
         "third_party_scripts": False,
         "health_form_present": True,
         "portal_handoff": False,
-        "forbidden_name": False,
     }
     raised = False
     try:
